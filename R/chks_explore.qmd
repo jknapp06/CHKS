@@ -1,0 +1,429 @@
+---
+title: "CHKS_Explore"
+format: 
+  html:
+    fig-dpi: 300
+editor: source
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(flextable)
+library(openxlsx)
+library(janitor)
+
+# elem_chks_data <- read_csv("data/CHKS_2324_ElementaryData_SolanoCounty_062424.csv")
+# sec_chks_data <- read_csv("data/CHKS_2324_SecondaryData_SolanoCounty_062224.csv")
+elem_chks_url <- "data/CHKS_2425_ElementaryData_SolanoCOE_060925.csv"
+sec_chks_url <- "data/CHKS_2425_SecondaryData_SolanoCOE_060725.csv"
+
+# cost_22_23 <- read.xlsx("https://www.cde.ca.gov/ds/fd/ec/documents/currentexpense2223.xlsx", sheet = "District", startRow = 11) |>
+#   clean_names()
+
+elem_chks_data <- read_csv(elem_chks_url)
+sec_chks_data <- read_csv(sec_chks_url)
+
+chks_codes <- read_csv("data/chks_codes.csv")
+elem_chks_to_combine <- read_csv(elem_chks_url) |>
+  mutate(student = "Elementary") |>
+  filter(county == "Solano")
+sec_chks_to_combine <- read_csv(sec_chks_url) |>
+  mutate(student = "Secondary") |>
+  filter(county == "Solano")
+chks <- bind_rows(elem_chks_to_combine, sec_chks_to_combine)
+info <- read_csv("data/solano_info.csv")
+
+```
+
+```{r}
+#| label: extra_variables
+#| include: false
+
+elem_chks <-
+  elem_chks_data |>
+  filter(county == "Solano") |>
+  mutate(
+    happy = case_match(
+      ele17,
+      1 ~ "No, never",
+      2 ~ "Yes, some of the time",
+      3 ~ "Yes, most of the time",
+      4 ~ "Yes, all of the time",
+      .default = NA
+    )
+  ) |>
+  mutate(
+    happy = fct_relevel(
+      as_factor(happy),
+      "No, never",
+      "Yes, some of the time",
+      "Yes, most of the time",
+      "Yes, all of the time"
+    )
+  ) |>
+  mutate(
+    ask_learn = case_match(
+      ele36,
+      1 ~ "No, never",
+      2 ~ "Yes, some of the time",
+      3 ~ "Yes, most of the time",
+      4 ~ "Yes, all of the time",
+      .default = NA
+    )
+  ) |>
+  mutate(
+    ask_learn = fct_relevel(
+      as_factor(ask_learn),
+      "No, never",
+      "Yes, some of the time",
+      "Yes, most of the time",
+      "Yes, all of the time"
+    )
+  ) |>
+  mutate(district_code = str_sub(cntydistid, start = -5))
+
+sec_chks <-
+  sec_chks_data |>
+  filter(county == "Solano") |>
+  mutate(
+    happy = case_match(
+      a29,
+      1 ~ "Strongly disagree",
+      2 ~ "Disagree",
+      3 ~ "Neither disagree nor agree",
+      4 ~ "Agree",
+      5 ~ "Strongly agree",
+      .default = NA
+    )
+  ) |>
+  mutate(
+    happy = fct_relevel(
+      as_factor(happy),
+      "Strongly disagree",
+      "Disagree",
+      "Neither disagree nor agree",
+      "Agree",
+      "Strongly agree"
+    )
+  )
+
+```
+
+```{r}
+#| label: chks_and_money
+#| include: false
+
+# elem_chks_expense <-
+#   elem_chks |>
+#   left_join(cost_22_23, join_by(district_code == cds))
+
+# sec_chks_expense <-
+#   sec_chks |>
+#   left_join(cost_22_23, join_by(district))
+
+```
+
+## CA Healthy Kids Survey – Elementary School
+
+```{r elem_happy}
+#| echo: false
+#| fig-height: 8
+
+elem_chks |>
+  group_by(district, happy) |>
+  summarize(count = n()) |>
+  mutate(percent_happy = count / sum(count)) |>
+  ggplot() +
+  geom_col(
+    aes(x = happy, y = percent_happy, fill = district),
+    show.legend = F
+  ) +
+  facet_wrap(~district, ncol = 2) +
+  scale_fill_brewer(palette = "Set2") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Percent Happiness in Solano County Elementary schools",
+    caption = "Are you happy to be at this school?",
+    x = NULL,
+    y = "Responses"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
+    plot.caption = element_text(size = 12)
+  )
+```
+
+```{r}
+#| label: secondary_happiness
+#| echo: false
+#| fig-height: 8
+
+sec_chks |>
+  group_by(district, happy) |>
+  summarize(count = n()) |>
+  mutate(percent_happy = count / sum(count)) |>
+  ggplot() +
+  geom_col(
+    aes(x = happy, y = percent_happy, fill = district),
+    show.legend = F
+  ) +
+  facet_wrap(~district, ncol = 2) +
+  scale_fill_brewer(palette = "Set2") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Percent Happiness in Solano County Secondary schools",
+    caption = "I am happy to be at this school.",
+    x = NULL,
+    y = "Responses"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
+    plot.caption = element_text(size = 12)
+  )
+```
+
+```{r}
+#| label: ask_learn_elem
+#| echo: false
+
+elem_chks |>
+  ggplot() +
+  geom_jitter(aes(x = ask_learn, y = happy, color = district), alpha = 0.3) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 10, angle = 45, hjust = 1))
+
+```
+
+```{r}
+#| label: happy_regression_elem
+#| echo: false
+
+# ele17 "Are you happy to be at this school?"
+# ele28 "Do the teachers and other grown-ups at school care about you?"
+# ele30 "Do the teachers and other grown-ups at school ask you about your ideas?"
+# ele31 "Do the teachers and other grown-ups give you a chance to solve school pro"
+# ele32 "Do you get to do interesting activities at school?"
+# ele36 "Do your teachers ask you what you want to learn about?"
+# ele44 "Are the school rules fair?"
+# ele45 "Do teachers and other grown-ups at school treat students with respect?"
+
+happy_model = lm(ele17 ~ ele32 + ele28 + ele44, data = elem_chks)
+summary(happy_model)
+
+```
+
+```{r}
+#| label: happy~fair
+#| echo: false
+
+elem_chks |>
+  group_by(ele44, ele17) |>
+  count() |>
+  ggplot() +
+  geom_tile(aes(x = ele44, y = ele17, fill = n)) +
+  theme_minimal()
+```
+
+```{r}
+#| label: happy_money_elem
+#| echo: false
+
+# happy_money_model = lm(ele17 ~ current_expense_per_ada + ele32 + ele28 + ele44, data = elem_chks_expense)
+# summary(happy_money_model)
+
+```
+
+## CA Healthy Kids Survey – Secondary
+
+```{r}
+#| label: sec_happy
+#| echo: false
+#| fig-height: 8
+
+sec_chks |>
+  ggplot() +
+  geom_bar(aes(x = happy, fill = district), show.legend = F) +
+  facet_wrap(~district, ncol = 2) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    title = "Happiness in Solano County Elementary schools",
+    caption = "Are you happy to be at this school?",
+    x = NULL,
+    y = "Responses"
+  ) +
+  theme_minimal() +
+  theme(axis.text = element_text(size = 10, angle = 45, hjust = 1))
+```
+
+```{r ask_learn_sec} 
+#| echo: false
+
+sec_chks |>
+  ggplot() +
+  geom_jitter(aes(x = ask_learn, y = happy, color = district), alpha = 0.3) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 10, angle = 45, hjust = 1))
+```
+
+```{r}
+#| label: happy_regression_sec
+#| echo: false
+
+# a29 "I am happy to be at this school."
+# a31 "I feel like I am part of this school."
+# a32 "The teachers at this school treat students fairly."
+# a34 "I feel safe in my school."
+# a55. "At school, I do interesting activities."
+# a56. "At school, I help decide things like class activities or rules."
+# a59. "At school, I help decide school activities or rules."
+# a57. "At school, I do things that make a difference."
+
+happy_model_sec = lm(
+  a29 ~ a31 + a32 + a34 + a55 + a56 + a59 + a57,
+  data = sec_chks
+)
+summary(happy_model_sec)
+
+```
+
+```{r}
+chks_groups <-
+  filtered_chks |>
+  mutate(
+    gender = case_when(
+      ele2 == 1 | a3 == 2 ~ "female",
+      ele2 == 2 | a3 == 1 ~ "male",
+      a3 == 3 ~ "nonbinary",
+      a3 == 4 ~ "something else",
+      .default = NA
+    ),
+    native = ele4a == 1,
+    asian = ele4b == 1 | a6b == 1,
+    black = ele4c == 1 | a6c == 1,
+    filipino = ele4c == 1 | a7e == 1,
+    hispanic = ele4d == 1 | a6d == 1,
+    pacific_islander = ele4e == 1 | a7k == 1,
+    white = ele4f == 1 | a6f == 1,
+    multiple_races = sum(
+      native,
+      asian,
+      black,
+      filipino,
+      hispanic,
+      pacific_islander,
+      white,
+      na.rm = T
+    ) >
+      1,
+    eng_learner = a13 != 1,
+    foster = a9 == 5,
+    homeless = a9 != 1 & a9 != 5,
+    disabilities = a15 == 2,
+    ethnicity = case_when(
+      native ~ "American Indian or Alaska Native",
+      asian ~ "Asian",
+      black ~ "Black or African American",
+      filipino ~ "Filipino",
+      hispanic ~ "Hispanic",
+      pacific_islander ~ "Pacific Islander",
+      white ~ "White"
+    )
+  )
+
+group_colors <- c(
+  "female" = "#66CCEE",
+  "male" = "#228833",
+  "nonbinary" = "#CCBB44",
+  "something else" = "#EE6677",
+  "American Indian or Alaska Native" = "#332288",
+  "Asian" = "#88CCEE",
+  "Black or African American" = "#44AA99",
+  "Filipino" = "#117733",
+  "Hispanic" = "#999933",
+  "Pacific Islander" = "#DDCC77",
+  "White" = "#CC6677",
+  "English learner" = "#882255",
+  "Foster" = "#AA4499",
+  "Homeless" = "#EE3377"
+)
+```
+
+```{r}
+#| label: happy_money_sec
+#| echo: false
+
+# happy_money_model_sec = lm(ele17 ~ current_expense_per_ada + ele32 + ele28 + ele44, data = elem_chks_expense)
+# summary(happy_money_model)
+```
+
+```{r}
+#| label: district_atd
+#| echo: false
+
+# a85_a82
+# a82
+# a127
+# a128
+# a129 - a136
+
+chks |>
+  mutate(vape = a85_a82 != 1) |>
+  filter(vape == TRUE) |>
+  group_by(district, vape) |>
+  count() |>
+  ggplot() +
+  geom_col(aes(x = reorder(district, n), y = n, fill = district)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45))
+```
+
+## What kind of schools administered the CHKS this year?
+
+The following tables show the breakdown of responses by school types. The second table shows only charters.
+
+```{r school_counts}
+#| echo: false
+
+chks |>
+  mutate(soc_wrap = str_wrap(soctype, 24)) |>
+  ggplot() +
+  geom_bar(aes(y = soc_wrap, fill = student), position = "dodge") +
+  labs(
+    title = "School Types in CHKS",
+    y = NULL,
+    x = "Responses",
+    fill = "Level"
+  ) +
+  scale_x_continuous(labels = scales::comma) +
+  scale_fill_manual(values = school_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 11))
+
+```
+
+```{r charter_count}
+#| echo: false
+
+chks |>
+  left_join(info, by = join_by(cdscode)) |>
+  filter(Charter == "Y") |>
+  mutate(soc_wrap = str_wrap(soctype, 24)) |>
+  ggplot() +
+  geom_bar(aes(y = soc_wrap, fill = student), position = "dodge") +
+  labs(
+    title = "Charter Types in CHKS",
+    y = NULL,
+    x = "Responses",
+    fill = "Level"
+  ) +
+  scale_x_continuous(labels = scales::comma) +
+  scale_fill_manual(values = school_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 11))
+
+```

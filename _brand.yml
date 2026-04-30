@@ -1,0 +1,22 @@
+color:
+  palette:
+    red: "#8B0000"
+    gold: "#FEBE0D"
+  background: white
+  foreground: "#636363"
+  primary: "#8B0000"
+
+logo:
+  images: 
+    icon: www/favicon.png
+  large: www/SCOE_logo.jpg
+  medium: www/scoe_logo.png
+
+typography:
+  fonts:
+    - family: Roboto
+      source: google
+    - family: Source Sans 3
+      source: google
+  base: Roboto
+  headings: Source Sans 3

@@ -1,0 +1,2046 @@
+
+I am cleaning a California Healthy Kids Survey (CHKS) dataset. I have a list of old variable names and their survey question descriptions below. 
+
+Generate a concise, human-readable, `snake_case` variable name for each one. 
+If the question is demographic/metadata, name it simply (e.g., `grade_level`). 
+If the question asks a specific survey item, use a `q_` prefix (e.g., `q_miss_school_sick`).
+
+Output ONLY valid R code formatted for a `dplyr::rename()` function, like this:
+  new_readable_name = old_var,
+
+Here is the complete list of variables:
+--------------------------------------------------
+
+schlyear : Survey year
+cdscode : CDS code
+cntydistid : County-district ID
+district : District name
+cntyid : County ID
+county : County name
+soctype : School type (from CBEDS)
+nt : Non-traditional school
+grade : Grade - self-report grade, adjusted based on CBEDS enrollment and grade served i
+schlid : School ID
+surveyyear : Year of survey administration (online data)
+surveymonth : Month of survey administration (online data)
+ele1 : Which of the following best describes your school schedule during the past
+ele2 : Are you female or male?
+ele3 : What grade are you in?
+ele4 : What is your race or ethnicity? (Mark All That Apply.)
+ele4a : American Indian or Alaska Native - What is your race or ethnicity? (Mark
+ele4b : Asian or Asian American - What is your race or ethnicity? (Mark All That
+ele4c : Black or African American - What is your race or ethnicity? (Mark All Tha
+ele4d : Hispanic or Latinx - What is your race or ethnicity? (Mark All That Apply
+ele4e : Native Hawaiian or Pacific Islander - What is your race or ethnicity? (Ma
+ele4f : White - What is your race or ethnicity? (Mark All That Apply.)
+ele4g : Something else - What is your race or ethnicity? (Mark All That Apply.)
+ele5 : Did you eat breakfast this morning?
+ele6 : How many days a week do you usually go to your school's afterschool progra
+ele7 : What time did you go to bed last night?
+ele8 : Past 30 days, how often did you miss an entire day of school for any reaso
+ele9 : Past 30 days, how many weekdays in an average week did you participate in
+ele10 : On the average weekday, how much of your day did you spend learning and c
+ele11 : How many days in the past week did you participate in an online class fro
+ele12 : Past 30 days, how often did you miss an entire day of school from home fo
+ele13 : Do you get really bored participating in school from home?
+ele14 : Do the teachers and other grown-ups from your school provide you with int
+ele15 : Do you feel close to people at school?
+ele16 : Do you feel close to people from this school?
+ele17 : Are you happy to be at this school?
+ele18 : Are you happy with this school?
+ele19 : Do you feel like you are part of this school?
+ele20 : Are the students at your school motivated to learn?
+ele21 : Are the students from your school motivated to learn?
+ele22 : Do teachers treat students fairly at school?
+ele23 : Do teachers treat students fairly?
+ele24 : Is your school building neat and clean?
+ele25 : Do the teachers and other grown-ups from your school check on how you are
+ele26 : Are you given a chance to help decide school activities or rules?
+ele27 : Are you given a chance to help decide school activities or rules when you
+ele28 : Do the teachers and other grown-ups at school care about you?
+ele29 : Do the teachers and other grown-ups at school tell you when you do a good
+ele30 : Do the teachers and other grown-ups at school ask you about your ideas?
+ele31 : Do the teachers and other grown-ups give you a chance to solve school pro
+ele32 : Do you get to do interesting activities at school?
+ele33 : Do you get to do interesting activities when you participate in school?
+ele34 : Are you given a chance to help decide class activities or rules?
+ele35 : Are you given a chance to help decide class activities or rules when you
+ele36 : Do your teachers ask you what you want to learn about?
+ele37 : How well do you do in your schoolwork?
+ele38 : Do the teachers and other grown-ups at school listen when you have someth
+ele39 : Do the teachers and other grown-ups at school believe that you can do a g
+ele40 : Do you do things to be helpful at school?
+ele41 : Do you do things to be helpful when you participate in school?
+ele42 : Do the teachers and other grown-ups at school make an effort to get to kn
+ele43 : Do the teachers and other grown-ups at school want you to do your best?
+ele44 : Are the school rules fair?
+ele45 : Do teachers and other grown-ups at school treat students with respect?
+ele46 : Are students treated fairly when they break school rules?
+ele47 : Are students at this school well behaved?
+ele48 : Are students from this school well behaved?
+ele49 : Do students know what the rules are?
+ele50 : Does your school help students resolve conflicts with one another?
+ele51 : Does your school teach students to understand how other students think an
+ele52 : Does your school teach students to feel responsible for how they act?
+ele53 : Does your school teach students to care about each other and treat each o
+ele54 : Do the teachers and other grown-ups make it clear that bullying is not al
+ele55 : If you tell a teacher that you've been bullied, will the teacher do somet
+ele56 : Do students at your school try to stop bullying when they see it happenin
+ele57 : Do students from your school try to stop bullying when they see it happen
+ele58 : Do you get really bored at school?
+ele59 : Do you finish all your school assignments?
+ele60 : When you get a bad grade, do you try even harder the next time?
+ele61 : Do you keep working and working on your schoolwork until you get it right
+ele62 : Do you keep doing your schoolwork even when it's really hard for you?
+ele63 : Do you follow the classroom rules?
+ele64 : Do you follow the playground rules at recess and lunch times?
+ele65 : Do you listen when your teacher is talking?
+ele66 : Are you nice to other students?
+ele67 : During the past 30 days, did kids spread mean rumors or lies, or hurtful
+ele68 : Do other kids hit or push you at school when they are not just playing ar
+ele69 : Do other kids at school spread mean rumors or lies about you?
+ele70 : Do other kids from your school spread mean rumors or lies about you?
+ele71 : During the past year, did you ever bring a gun or knife to school?
+ele72 : Do other kids at school call you bad names or make mean jokes about you?
+ele73 : Do other kids from your school call you bad names or make mean jokes abou
+ele74 : During the past year, have you ever seen another kid with a gun or knife
+ele75 : Do you feel safe at school?
+ele76 : Do you feel safe on your way to and from school?
+ele77 : Have other kids at school ever teased you about what your body looks like
+ele78 : Have other kids from your school ever teased you about what your body loo
+ele79 : Do you feel good and happy?
+ele80 : Do you feel sad?
+ele81 : Have you ever smoked a cigarette?
+ele82 : Have you ever vaped?
+ele83 : Have you ever drunk beer, wine, or other alcohol?
+ele84 : Have you ever sniffed something through your nose to get 'high'?
+ele85 : Have you ever used any marijuana (smoke, vape, eat, or drink)?
+ele86 : Do you think smoking cigarettes is bad for a person's health?
+ele87 : Do you think vaping is bad for a person's health?
+ele88 : Do you think drinking alcohol (beer, wine, liquor) is bad for a person's
+ele89 : Do you think using marijuana (smoke, vape, eat, or drink) is bad for a pe
+ele90 : Does a parent or some other grown-up at home care about your schoolwork?
+ele91 : Does a parent or some other grown-up at home believe that you can do a go
+ele92 : Does a parent or some other grown-up at home want you to do your best?
+ele93 : Does a parent or some other grown-up at home ask if you did your homework
+ele94 : Does a parent or some other grown-up at home check your homework?
+ele95 : Does a parent or some other grown-up at home ask if you did your schoolwo
+ele96 : Does a parent or some other grown-up at home check your schoolwork?
+ele97 : Does a parent or some other grown-up at home ask you about school?
+ele98 : Does a parent or some other grown-up at home ask you about your grades?
+ecw1 : In the past month, how often did you feel very stressed?
+ecw2 : In the past month, how often did you feel very lonely?
+ecw3 : Do you know who to get help from at school when you feel very sad, stresse
+ecw4 : If someone your age felt very sad, stressed, lonely or depressed, could ta
+ecw5 : If someone your age felt very sad, stressed, lonely or depressed, would ki
+ecw6 : If you felt very sad, stressed, lonely or depressed, could talking to an a
+ecw7 : If you felt very sad, stressed, lonely or depressed, would kids at your sc
+ecw8 : If you felt very sad, stressed, lonely or depressed would you... (mark all
+ecw8a : Talk to a teacher or another adult from your school - If you felt very sa
+ecw8b : Talk to your parents or someone in your family - If you felt very sad, st
+ecw8c : Get help from a counselor or therapist - If you felt very sad, stressed,
+ecw8d : Talk to your friends - If you felt very sad, stressed, lonely or depresse
+ecw8e : Be afraid to get help - If you felt very sad, stressed, lonely or depress
+ecw8f : Not know what to do - If you felt very sad, stressed, lonely or depressed
+ecw9 : In the past year, did you want to talk to a counselor or therapist about y
+ecw10 : In the past year, did you get help from a counselor or therapist when you
+ecw11 : In the past year, where did you get help from a counselor or therapist? (
+ecw11a : Nowhere - In the past year, where did you get help from a counselor or t
+ecw11b : At school (in person, by phone or online) - In the past year, where did
+ecw11c : From a counselor or therapist not from my school (in person, by phone or
+ecw11d : Somewhere else - In the past year, where did you get help from a counsel
+ecw11e : I don't know - In the past year, where did you get help from a counselor
+ecw12 : In the past year, did an adult at school refer or connect you to a counse
+edasm1 : Where do you usually go right after school is over?
+edasm2 : What do you usually do after school is over? (Mark All That You Do For A
+edasm2a : Do your schoolwork (homework or studying) or get help with it (tutoring
+edasm2b : Take private classes or lessons such as art, music, or dance - What do
+edasm2c : Play or practice a sport - What do you usually do after school is over?
+edasm2d : Hang out with friends (talking, playing games, going to the mall or a m
+edasm2e : Watch TV or play video games - What do you usually do after school is o
+edasm2f : Do religious activities or get religious instruction - What do you usua
+edasm2g : Other - What do you usually do after school is over?
+edasm3 : If your school has an afterschool program, please mark whether you agree
+edasm3a : My school doesn't have an afterschool program - If your school has an a
+edasm3b : I don't know much about the afterschool program - If your school has an
+edasm3c : The afterschool program doesn't interest me - If your school has an aft
+edasm3d : It is a safe place to be after school - If your school has an afterscho
+edasm3e : It helps you with schoolwork - If your school has an afterschool progra
+edasm3f : The students really like it - If your school has an afterschool program
+edasm3g : I would like to go to it - If your school has an afterschool program...
+edasm4 : In a normal school week, how many days do you usually go to your school'
+egs1 : Which of the following are available for people your age to do after schoo
+egs1a : Organized sports - Which of the following are available for people your a
+egs1b : Scouting or clubs - Which of the following are available for people your
+egs1c : Afterschool programs - Which of the following are available for people yo
+egs1d : Classes or lessons - Which of the following are available for people your
+egs1e : Religious activities - Which of the following are available for people yo
+egs1f : Tutoring (help with schoolwork) - Which of the following are available fo
+egs1g : None of the above or don't know - Which of the following are available fo
+egs2 : Which of the following things do you usually do after school is over? (Mar
+egs2a : Play organized sport(s) - Which of the following things do you usually do
+egs2b : Go to scouts, a club, or a religious group - Which of the following thing
+egs2c : Go to an afterschool program - Which of the following things do you usual
+egs2d : Take classes or lessons - Which of the following things do you usually do
+egs2e : Hang out with friends - Which of the following things do you usually do a
+egs2f : Watch TV, play video games, or play on the computer - Which of the follow
+egs2g : Do homework or study - Which of the following things do you usually do af
+egs3 : What activities would you like to do after school? (Mark All That Apply.)
+egs3a : Do sports and recreation activities - What activities would you like to d
+egs3b : Have lessons in art, music, dance, and drama - What activities would you
+egs3c : Volunteer to help others, animals, or the environment - What activities w
+egs3d : Get help with schoolwork - What activities would you like to do after sch
+egs3e : Attend youth clubs and centers - What activities would you like to do aft
+egs3f : None of the above - What activities would you like to do after school?
+egs4 : You were in a physical fight between groups of kids - During the past year
+egs5 : You got in trouble at school - During the past year, how many times have t
+egs6 : You were hurt or threatened going to or from school - During the past year
+egs7 : If you wanted to get a gun (such as a handgun, rifle, or shotgun), could y
+egs8 : Use drugs (marijuana, cocaine, methamphetamine, etc.) - Do you know adults
+egs9 : Are gang members - Do you know adults who do these things?
+egs10 : Get into trouble with the police - Do you know adults who do these things
+egs11 : Sell or deal drugs - Do you know adults who do these things?
+egs12 : Would any adults you know be okay with you hanging out with members of a
+egs13 : Are there gang members in your school or neighborhood?
+egs14 : How many of your friends are in a gang?
+egs15 : Gotten into fights - In your school or neighborhood, have gang members do
+egs16 : Protected or looked out for each other - In your school or neighborhood,
+egs17 : Stolen things or robbed people - In your school or neighborhood, have gan
+egs18 : Damaged or destroyed property - In your school or neighborhood, have gang
+egs19 : Helped out in the community - In your school or neighborhood, have gang m
+egs20 : Sold drugs - In your school or neighborhood, have gang members done the f
+egs21 : Carried weapons - In your school or neighborhood, have gang members done
+egs22 : Have you ever hung out with gang members?
+egs23 : Do you consider yourself a member of a gang?
+egs24 : What was the main reason why you joined the gang?
+egs25 : How many members are in the gang?
+ehe1 : Do you think you are too skinny, about right, or too fat?
+ehe2 : Are you doing anything to try to lose weight?
+ehe3 : How many days each week do you exercise, dance, or play sports?
+ehe4 : When not exercising, do you ever have trouble breathing?
+ehe5 : Has a parent or some other adult ever told you that you have asthma?
+ehe6 : Yesterday, how much time did you spend watching TV or playing video games?
+ehe7 : When you ride in a car, do you wear a seat belt?
+ehe8 : When you ride a bicycle, do you wear a helmet?
+ehe9 : Do other kids at school spread mean rumors or lies, or hurtful pictures, a
+ehe10 : Do you feel safe outside of school?
+ese1 : Do you get along or work well with students who are different from you?
+ese2 : Do you enjoy working with other students?
+ese3 : Do you try to understand how other people feel?
+ese4 : Do you feel bad when someone else gets their feelings hurt?
+ese5 : Do you try to understand what other people go through?
+ese6 : Do you feel thankful to go to your school?
+ese7 : Do you listen to other students' ideas?
+ese8 : Can you do most things if you try?
+ese9 : Can you work out your problems?
+ese10 : Are there many things you do well?
+ese11 : Do you know where to go for help with a problem?
+ese12 : Do you try to work out your problems by talking or writing about them?
+ese13 : When you need help, do you find someone to talk with about it?
+ese14 : Are you thankful when you get to learn new things at school?
+ese15 : Do you get really excited when you learn something new at school?
+ese16 : When you have a problem at school, do you think it will get better in the
+ese17 : Are you thankful to have nice teachers at your school?
+ese18 : Do you expect that you will feel happy during class time?
+ese19 : Do you wake up in the morning excited to go to school?
+ese20 : Do you feel positive that good things will happen to you at school?
+ese21 : Do you get excited about your schoolwork?
+ese22 : Do you feel positive that you will have fun with your friends at school?
+ese23 : I have a friend my age who really cares about me.
+ese24 : I have a friend my age who helps me when I am having a hard time.
+ese25 : I have a friend my age who talks with me about my problems.
+ese26 : Challenging myself won't make me any smarter.
+ese27 : There are some things I am not capable of learning.
+ese28 : If I am not naturally smart in a subject, I will never do well in it.
+ese29 : I would describe my satisfaction with my family life as...
+ese30 : I would describe my satisfaction with my friendships as...
+ese31 : I would describe my satisfaction with my school experiences as...
+ese32 : I would describe my satisfaction with myself as…
+ese33 : I feel lonely.
+ese34 : I am unhappy.
+ese35 : Nobody likes me.
+ese36 : I worry a lot.
+ese37 : I have problems sleeping.
+ese38 : I feel scared.
+ese39 : I worry when I am at school.
+esm1 : Do you have someone in your family (like a parent, grandparent, brother, s
+esm2 : Who in your family is currently in the military (Army, Navy, Marines, Air
+esm2a : No one in my family is in the military - Who in your family is currently
+esm2b : Father - Who in your family is currently in the military?
+esm2c : Mother - Who in your family is currently in the military?
+esm2d : Brother or sister - Who in your family is currently in the military?
+esm2e : Grandparent or other relative - Who in your family is currently in the mi
+esm2f : Don't know - Who in your family is currently in the military?
+esm3 : I feel proud of my family.
+esm4 : I feel that I have more responsibilities at home (like chores) than my fri
+esm5 : I have traveled a lot and have seen many interesting places.
+esm6 : I know how to solve problems in my life better than most of my friends.
+esm7 : When I grow up, I would like to join the military (Army, Navy, Marines, Ai
+esm8 : Adults in this school respect my family.
+esm9 : I felt welcomed when I came to this school.
+esm10 : I have a hard time paying attention in school.
+esm11 : My parents help me with my school work.
+esm12 : My parents come to school to meet my teachers or to attend events (like p
+esm13 : How many times did you have to change your school because you moved away?
+esm14 : I have a hard time making friends because I have to change schools often.
+esm15 : How often did you feel full of energy in the last 30 days?
+esm16 : How often did you feel happy in the last 30 days?
+esm17 : How often did you feel like everything is hard to do in the last 30 days?
+esm18 : How often did you feel like nothing makes you happy in the last 30 days?
+esm19 : How often did you feel like it is hard to sit still in the last 30 days?
+esm20 : How often did you feel good about life in the last 30 days?
+esm21 : How often did you feel nervous in the last 30 days?
+esm22 : How often did you feel that you do not have much hope in the last 30 days
+esm23 : How often did you feel excited in the last 30 days?
+esm24 : Do you have someone in your family who is in the military now or sometime
+esm25 : How many times in the last 10 years did any member of your family leave h
+etup1 : Have you smoked a cigarette in the last 30 days?
+etup2 : Have you vaped in the last 30 days?
+etup3 : Is smoking cigarettes allowed inside your home?
+etup4 : Is vaping allowed inside your home?
+etup5 : Do any of your friends smoke cigarettes?
+etup6 : Do any of your friends vape?
+etup7 : In the last 30 days, have you seen any students smoke cigarettes at schoo
+etup8 : In the last 30 days, have you seen any students vape at school?
+etup9 : How wrong would your close friends feel it would be if you smoked cigaret
+etup10 : How wrong would your close friends feel it would be if you vaped?
+etup11 : Do you think you will smoke a cigarette at any time during the next year
+etup12 : Do you think you will vape at any time during the next year?
+etup13 : If you wanted to get a cigarette, how easy or difficult would it be?
+etup14 : If you wanted to get a vape, how easy or difficult would it be?
+etup15 : Talk about how smoking cigarettes is bad for a person's health? - Last 1
+etup16 : Talk about how vaping is bad for a person's health? - Last 12 months, di
+term : Term
+prepost : Pre- or post-survey - for sites taking the survey twice in the same school year
+privateschl : Private school
+acadmotiv_malltime : Academic motivation - percent reporting 'Yes, most of the time' or 'Yes, all of
+fairness_malltime : Fairness - percent reporting 'Yes, most of the time' or 'Yes, all of the time'
+selsprt_malltime : Social Emotional Learning Supports - percent reporting 'Yes, most of the time' o
+antibully_malltime : Anti-Bullying Climate - percent reporting 'Yes, most of the time' or 'Yes, all o
+postibeh_malltime : Positive Behavior - percent reporting 'Yes, most of the time' or 'Yes, all of th
+prntinvolv_malltime : Parent Involvement in Schooling - percent reporting 'Yes, most of the time' or '
+victimiz_anytime : Violence Victimization - percent reporting '1 or more times'
+lowvictimiz_none : Low Violence Victimization - percent reporting '0 times'
+eselefficacy_malltime : Self-efficacy (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of
+eselpersist_malltime : Persistence (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of t
+ebeliefself_malltime : Belief in self (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all o
+eselschlsuprt_malltime : School supports (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all
+eselpsuprt_malltime : Peer supports (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of
+ebeliefothers_malltime : Belief in others (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all
+eselempathy_malltime : Empathy (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of the t
+eseloptimism_malltime : Optimism (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of the
+eselgratitude_malltime : Gratitude (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of the
+eselzest_malltime : Zest (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of the time
+eselengagliv_malltime : Engaged living (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all o
+eselcovitality_malltime : Covitality (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of th
+eselmindset_malltime : Growth mindset (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all o
+eselcollab_malltime : Collaboration (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all of
+eselpsolve_malltime : Problem solving (SEHM) - percent reporting 'Yes, most of the time' or 'Yes, all
+eselsatisfact_sat : Life Satisfaction - percent reporting 'Satisfied' or 'Very satisfied'
+eseldistress_malltime : Social Emotional Distress - percent reporting 'Yes, most of the time' or 'Yes, a
+core_inschool : Students taking the In-School Core (online data)
+core_remote : Students taking the Remote Core (online data)
+core : Data on any items in Core Module
+module_emot : Data on any items in Personal, Social, and Emotional Strengths Module
+module_health : Data on any items in Health Module
+module_dasm : Data on any items in District After-School Module
+module_gang : Data on any items in GRAM Safety (Gang Risk Assessment) Module
+module_milit : Data on any items in Military Module
+module_mhsup : Data on any items in Mental Health Supports Module (Previously Cal-Well)
+module_tupe : Data on any items in TUPE Module
+module_cust : Data on any items in Custom Questions
+rejectx : Rejected responses
+a1 : Which of the following best describes your school schedule during the past 3
+a2 : What grade are you in?
+a3 : What is your gender?
+a4 : Are you transgender? - Some people describe themselves as transgender when h
+a5 : Which of the following best describes you?
+a6 : What is your race or ethnicity? (Mark All That Apply.)
+a6a : American Indian or Alaska Native - What is your race or ethnicity? (Mark Al
+a6b : Asian or Asian American - What is your race or ethnicity? (Mark All That Ap
+a6c : Black or African American - What is your race or ethnicity? (Mark All That
+a6d : Hispanic or Latinx - What is your race or ethnicity? (Mark All That Apply.)
+a6e : Native Hawaiian or Pacific Islander - What is your race or ethnicity? (Mark
+a6f : White - What is your race or ethnicity? (Mark All That Apply.)
+a6g : Something else - What is your race or ethnicity? (Mark All That Apply.)
+a7 : If you are Asian or Pacific Islander, which groups best describe you? (Mark
+a7a : Does not apply; I am not Asian or Pacific Islander - If you are Asian or Pa
+a7b : Asian Indian - If you are Asian or Pacific Islander, which groups best desc
+a7c : Cambodian - If you are Asian or Pacific Islander, which groups best describ
+a7d : Chinese - If you are Asian or Pacific Islander, which groups best describe
+a7e : Filipino - If you are Asian or Pacific Islander, which groups best describe
+a7f : Hmong - If you are Asian or Pacific Islander, which groups best describe yo
+a7g : Japanese - If you are Asian or Pacific Islander, which groups best describe
+a7h : Korean - If you are Asian or Pacific Islander, which groups best describe y
+a7i : Laotian - If you are Asian or Pacific Islander, which groups best describe
+a7j : Vietnamese - If you are Asian or Pacific Islander, which groups best descri
+a7k : Native Hawaiian, Guamanian, Samoan, Tahitian, or other Pacific Islander - I
+a7l : Other Asian - If you are Asian or Pacific Islander, which groups best descr
+a8 : If you are Hispanic or Latinx, which groups best describe you? (Mark All Tha
+a8a : Does not apply; I am not Hispanic or Latinx - If you are Hispanic or Latinx
+a8b : Colombian - If you are Hispanic or Latinx, which groups best describe you?
+a8c : Cuban - If you are Hispanic or Latinx, which groups best describe you? (Mar
+a8d : Dominican - If you are Hispanic or Latinx, which groups best describe you?
+a8e : Guatemalan - If you are Hispanic or Latinx, which groups best describe you?
+a8f : Honduran - If you are Hispanic or Latinx, which groups best describe you? (
+a8g : Mexican - If you are Hispanic or Latinx, which groups best describe you? (M
+a8h : Puerto Rican - If you are Hispanic or Latinx, which groups best describe yo
+a8i : Salvadoran - If you are Hispanic or Latinx, which groups best describe you?
+a8j : Other Hispanic or Latinx - If you are Hispanic or Latinx, which groups best
+a9 : What best describes where you live? A home includes a house, apartment, trai
+a10 : What is the highest level of education your parents or guardians completed?
+a11 : Is your father, mother, or guardian currently in the military (Army, Navy,
+a12 : What language is spoken most of the time in your home?
+a12a : Understand English - non-English language at home - How well do you unders
+a12b : Speak English - non-English language at home - How well do you understand,
+a12c : Read English - non-English language at home - How well do you understand,
+a12d : Write English - non-English language at home - How well do you understand,
+a13 : Are you in the English Learner Program at school?
+a14 : ELP only - Number of years you've been in the English Learner Program acros
+a15 : Do you have an IEP (Individualized Education Plan) or get special education
+a16 : What time did you go to bed last night?
+a17 : Did you eat breakfast today?
+a18 : Past 30 days, how often did you miss an entire day of school for any reason
+a19 : How many days a week do you usually go to your school's afterschool program
+a20 : Past 30 days, how many weekdays in an average week did you participate in s
+a21 : On the average weekday, how much of your day did you spend learning and com
+a22 : How many days in the past week did you participate in an online class from
+a23 : Past 30 days, how often did you miss an entire day of remote learning class
+a24 : Past 12 months, how would you describe the grades you mostly received in sc
+a25 : In the past 30 days, did you miss a day of school for any of the following
+a25a : Does not apply; I didn't miss any school - Past 30 days, did you miss a da
+a25b : Illness, including problems with breathing or your teeth - Past 30 days, d
+a25c : Were being bullied or mistreated at school - Past 30 days, did you miss a
+a25d : Felt very sad, hopeless, anxious, stressed, or angry - Past 30 days, did y
+a25e : Didn't get enough sleep - Past 30 days, did you miss a day of school for a
+a25f : Didn't feel safe at school or going to and from school - Past 30 days, did
+a25g : Had to take care of or help a family member or friend - Past 30 days, did
+a25h : Wanted to spend time with friends - Past 30 days, did you miss a day of sc
+a25i : Used alcohol or drugs - Past 30 days, did you miss a day of school for any
+a25j : Were behind in schoolwork or weren't prepared for a test or class assignme
+a25k : Were bored or uninterested in school - Past 30 days, did you miss a day of
+a25l : Had no transportation to school - Past 30 days, did you miss a day of scho
+a25m : Other reason - Past 30 days, did you miss a day of school for any of the f
+a26 : In the past 30 days, did you miss a day of school from home for any of the
+a26a : Does not apply; I didn't miss any school - Past 30 days, did you miss a da
+a26b : Illness, including problems with breathing or your teeth - Past 30 days, d
+a26c : Felt very sad, hopeless, anxious, stressed, or angry - Past 30 days, did y
+a26d : Didn't get enough sleep - Past 30 days, did you miss a day of school from
+a26e : Had to take care of or help a family member or friend - Past 30 days, did
+a26f : Wanted to spend time with friends - Past 30 days, did you miss a day of sc
+a26g : Used alcohol or drugs - Past 30 days, did you miss a day of school from ho
+a26h : Were behind in schoolwork or weren't prepared for a test or class assignme
+a26i : Were bored or uninterested in school - Past 30 days, did you miss a day of
+a26j : Other reason - Past 30 days, did you miss a day of school from home for an
+a27 : I feel close to people at this school.
+a28 : I feel close to people from this school.
+a29 : I am happy to be at this school.
+a30 : I am happy with this school.
+a31 : I feel like I am part of this school.
+a32 : The teachers at this school treat students fairly.
+a33 : The teachers treat students fairly.
+a34 : I feel safe in my school.
+a35 : My school is usually clean and tidy.
+a36 : Teachers at this school communicate with parents about what students are ex
+a37 : Parents feel welcome to participate at this school.
+a38 : School staff take parent concerns seriously.
+a39 : It is hard for me to stay focused when doing my schoolwork.
+a40 : I am interested in the schoolwork I do when participating in school from ho
+a41 : I try hard to make sure that I am good at my schoolwork.
+a42 : I try hard on my schoolwork because I am interested in it.
+a43 : I work hard to try to understand new things when doing my schoolwork.
+a44 : I am always trying to do better in my schoolwork.
+a45 : School is really boring.
+a46 : School is worthless and a waste of time.
+a47 : Who really cares about me. - There is a teacher or some other adult from my
+a48 : Who tells me when I do a good job. - There is a teacher or some other adult
+a49 : Who provides me with interesting activities to do while I am participating
+a50 : Who notices when I'm not there. - There is a teacher or some other adult fr
+a51 : Who always wants me to do my best. - There is a teacher or some other adult
+a52 : Who checks on how I am feeling. - There is a teacher or some other adult fr
+a53 : Who listens to me when I have something to say. - There is a teacher or som
+a54 : Who believes that I will be a success. - There is a teacher or some other a
+a55 : At school, I do interesting activities.
+a56 : At school, I help decide things like class activities or rules.
+a57 : At school, I do things that make a difference.
+a58 : At school, I have a say in how things work.
+a59 : At school, I help decide school activities or rules.
+a60 : When I participate in school, I do interesting activities.
+a61 : When I participate in school, I help decide things like class activities or
+a62 : When I participate in school, I do things that make a difference.
+a63 : When I participate in school, I have a say in how things work.
+a64 : When I participate in school, I help decide school activities or rules.
+a65_a66 : Lifetime, used a whole cigarette?
+a66_a67 : Lifetime, used smokeless tobacco (dip, chew, or snuff)?
+a67_a68 : Lifetime, used vape products?
+a67_a68a : Vaped tobacco or nicotine? - Lifetime vape product users only
+a67_a68b : Vaped marijuana or THC? - Lifetime vape product users only
+a67_a68c : Vaped other product? - Lifetime vape product users only
+a68_a69 : Lifetime, used one full drink of alcohol?
+a69_a70 : Lifetime, used marijuana (smoke, vape, eat, or drink)?
+a70_a71 : Lifetime, used inhalants?
+a71 : Lifetime, used cocaine, methamphetamine, or any amphetamines?
+a72 : Lifetime, used relevan?
+a73 : Lifetime, used ecstasy, LSD, or other psychedelics?
+a74 : Lifetime, used prescription pain medication?
+a75 : Lifetime, used cold/cough medicines or other OTC medicines to get 'high'?
+a76_a73 : Lifetime, used any other drug, pill, or medicine to get 'high' or for r
+a77_a74 : Lifetime, have been very drunk or sick after drinking alcohol?
+a78_a75 : Lifetime, have been 'high' from using drugs?
+a79_a76 : Lifetime, have been drunk on alcohol or 'high' on drugs on school prope
+a80_a77 : Smoke it? - Lifetime marijuana users only - Lifetime, used marijuana in
+a81_a78 : In a vaping device? - Lifetime marijuana users only - Lifetime, used ma
+a82_a79 : Eat or drink it in products made with marijuana? - Lifetime marijuana u
+a83_a80 : Past 30 days, used cigarettes?
+a84_a81 : Past 30 days, used smokeless tobacco (dip, chew, or snuff)?
+a85_a82 : Past 30 days, used vape products?
+a85_a82a : Past 30 days, vaped tobacco or nicotine? - Current vape users only
+a85_a82b : Past 30 days, vaped marijuana or THC? - Current vape users only
+a85_a82c : Past 30 days, vaped other product? - Current vape users only
+a86_a83 : Past 30 days, used one or more drinks of alcohol?
+a87_a84 : Past 30 days, used five or more drinks of alcohol in a row, that is, wi
+a88_a85 : Past 30 days, used marijuana (smoke, vape, eat, or drink)?
+a89_a86 : Past 30 days, used inhalants?
+a90 : Past 30 days, used prescription drugs to get 'high' or for reasons other th
+a91_a87 : Past 30 days, used any other drug, pill, or medicine to get 'high' or f
+a92 : Past 30 days, used two or more substances at the same time?
+a93_a88 : Past 30 days on school property, did you smoke cigarettes?
+a94_a89 : Past 30 days on school property, did you use smokeless tobacco?
+a95_a90 : Past 30 days on school property, did you vape?
+a96_a91 : Past 30 days on school property, did you have at least one drink of alc
+a97_a92 : Past 30 days on school property, did you use marijuana (smoke, vape, ea
+a98_a93 : Past 30 days on school property, did you use any other drug, pill, or m
+a99_a94 : Past 30 days on school property, did you breathe the smoke or vapor fro
+a100_a95 : Smoke cigarettes occasionally - How much do people risk harming themse
+a101_a96 : Smoke 1 or more packs of cigarettes each day - How much do people risk
+a102_a97 : Vape tobacco or nicotine occasionally - How much do people risk harmin
+a103_a98 : Vape tobacco or nicotine several times a day (100 puffs or more) - How
+a104_a99 : Drink alcohol (beer, wine, liquor) occasionally - How much do people r
+a105_a100 : Have five or more drinks of alcohol once or twice a week - How much d
+a106_a101 : Use marijuana occasionally (smoke, vape, eat, or drink) - How much do
+a107_a102 : Use marijuana daily - How much do people risk harming themselves phys
+a108_a103 : Cigarettes - How difficult is it for students in your grade to get an
+a109_a104 : Vape products - How difficult is it for students in your grade to get
+a110_a105 : Alcohol - How difficult is it for students in your grade to get any o
+a111_a106 : Marijuana - How difficult is it for students in your grade to get any
+a112_a107 : Prescription drugs to get 'high' or for reasons other than prescribed
+a113 : Have tried to quit smoking or vaping tobacco or nicotine - lifetime users
+a114 : Have tried to quit alcohol - lifetime users only
+a115 : Have tried to quit marijuana - lifetime users only
+a116_a108 : Does your school ban tobacco use and vaping on school property and at
+a117_a110 : How safe do you feel when you are at school?
+a118_a111 : Past 12 months at school, been pushed, shoved, slapped, hit, or kicke
+a119_a112 : Past 12 months at school, been afraid of being beaten up?
+a120_a113 : Past 12 months at school, been in a physical fight?
+a121_a114 : Past 12 months at school, had mean rumors or lies spread about you?
+a122_a115 : Past 12 months at school, had sexual jokes, comments, or gestures mad
+a123_a116 : Past 12 months at school, been made fun of because of your looks or t
+a124_a117 : Past 12 months at school, had your property stolen or deliberately da
+a125_a118 : Past 12 months at school, been offered, sold, or given an illegal dru
+a126_a119 : Past 12 months at school, damaged school property on purpose?
+a127_a120 : Past 12 months at school, carried a gun?
+a128_a121 : Past 12 months at school, carried any other weapon?
+a129_a122 : Past 12 months at school, been threatened or injured with a weapon?
+a130_a123 : Past 12 months at school, seen someone carrying a gun, knife, or othe
+a131_a124 : Past 12 months at school, been threatened with harm or injury?
+a132_a125 : Past 12 months at school, been made fun of, insulted, or called names
+a133_a126 : Spread mean rumors or lies spread about you? - During the past 12 mon
+a134_a127 : Make sexual jokes, comments, or gestures toward you? - During the pas
+a135_a128 : Make fun of you because of your looks or the way you talk? - During t
+a136_a129 : Make fun of you, insult you, or call you names? - During the past 12
+a137_a130 : Your race, ethnicity, or national origin - Past 12 months at school,
+a138_a131 : Your religion - Past 12 months at school, were harassed or bullied fo
+a139_a132 : Your gender - Past 12 months at school, were harassed or bullied for
+a140_a133 : Because you are gay, lesbian, or bisexual or someone thought you were
+a141_a134 : A physical or mental disability - Past 12 months at school, were hara
+a142_a135 : You are an immigrant or someone thought you were - Past 12 months at
+a143_a136 : Any other reason - Past 12 months at school, were harassed or bullied
+a144_a137 : Your race, ethnicity, or national origin - Past 12 months, were haras
+a145_a138 : Your religion - Past 12 months, were harassed or bullied by students
+a146_a139 : Your gender - Past 12 months, were harassed or bullied by students fr
+a147_a140 : Because you are gay, lesbian, or bisexual or someone thought you were
+a148_a141 : A physical or mental disability - Past 12 months, were harassed or bu
+a149_a142 : You are an immigrant or someone thought you were - Past 12 months, we
+a150_a143 : Any other reason - Past 12 months, were harassed or bullied by studen
+a151_a144 : Past 12 months, other students spread mean rumors or lies, or hurtful
+a152_a145 : Do you consider yourself a member of a gang?
+a153_a146 : Past 12 months, did you ever feel so sad or hopeless almost every day
+a154_a147 : Past 12 months, did you ever seriously consider attempting suicide?
+a155_a148 : Past 30 days, I had a hard time relaxing.
+a156_a149 : Past 30 days, I felt sad and down.
+a157_a150 : Past 30 days, I was easily irritated.
+a158_a151 : Past 30 days, It was hard for me to cope and I thought I would panic.
+a159_a152 : Past 30 days, It was hard for me to get excited about anything.
+a160_a153 : Each day I look forward to having a lot of fun.
+a161_a154 : I usually expect to have a good day.
+a162_a155 : Overall, I expect more good things to happen to me than bad things.
+a163_a156 : I would describe my satisfaction with my family life as...
+a164_a157 : I would describe my satisfaction with my friendships as...
+a165_a158 : I would describe my satisfaction with my school experience as...
+a166_a159 : I would describe my satisfaction with myself as...
+a167_a160 : I would describe my satisfaction with where I live as...
+a168_a161 : How many questions in the survey did you answer honestly?
+ma65 : Lifetime, used a cigarette, even one or two puffs
+ma109 : In a normal week, how many days are you home after school for at least on
+bh1 : Talks with me about my problems. - In my home, there is a parent or some ot
+bh2 : Helps me when I am upset. - In my home, there is a parent or some other adu
+bh3 : Makes me feel good about myself. - In my home, there is a parent or some ot
+bh4 : Talks with me about my problems. - I have a friend my age who...
+bh5 : Helps me when I am upset. - I have a friend my age who...
+bh6 : Makes me feel good about myself. - I have a friend my age who...
+bh7 : Would understand my problems if I shared them. - At my school, there is a t
+bh8 : Would be helpful to me if I came to school upset. - At my school, there is
+bh9 : Makes me feel good about myself. - At my school, there is a teacher or othe
+bh10 : At my school, I feel socially accepted.
+bh11 : At my school, I feel that I matter to others.
+bh12 : How safe do you feel at home or the place where you live?
+bh13 : How safe do you feel in the neighborhood where you live?
+bh14 : Past 30 days, I got upset easily or got into arguments or physical fights.
+bh15 : Past 30 days, I had trouble concentrating or paying attention.
+bh16 : Past 30 days, I had trouble feeling happiness or love.
+bh17 : Past 30 days, I felt alone even when I was around other people.
+bh18 : Past 30 days, I had trouble going to sleep, woke up often, or had trouble
+bh19 : How often do you feel lonely?
+bh20 : How often do you feel that you are no longer close to anyone?
+bh21 : When everybody around you gets angry, how relaxed can you stay?
+bh22 : How often are you able to control your emotions when you need to?
+bh23 : When things go wrong for you, how calm are you able to remain?
+bh24 : Past 30 days, how satisfied have you been with your weight and shape?
+bh25 : Which of the following are you trying to do about your weight?
+bh25a : Exercise - Lose/maintain weight only - Past 30 days, indicate which you o
+bh25b : Eat less food, fewer calories, or food lower in fat - Lose/maintain weigh
+bh25c : Go without eating for 12 hours or more - Lose/maintain weight only - Past
+bh25d : Take diet pills, powder, or liquids without a doctor's advice - Lose/main
+bh25e : Vomit or take laxatives - Lose/maintain weight only - Past 30 days, indic
+bh26 : During the past 12 months, how many times did you do something to purposel
+bh27 : Stomachaches - In the last 2 weeks, how much were you bothered by the foll
+bh28 : Headaches - In the last 2 weeks, how much were you bothered by the followi
+bh29 : Pains in your lower back - In the last 2 weeks, how much were you bothered
+bh30 : Feeling faint or dizzy - In the last 2 weeks, how much were you bothered b
+bh31 : Heart beating too fast (even when you are not exercising) - In the last 2
+bh32 : I know where to go or who to contact at school when I am very sad, stresse
+bh33 : People at my school talk openly about mental health.
+bh34 : My school encourages students to take care of their mental health.
+bh35 : Talking to an adult could help them feel better. - If someone my age felt
+bh36 : Kids at my school would be nice to them. - If someone my age felt very sad
+bh37 : If you were feeling very sad, stressed, lonely, or depressed, would you...
+bh37a : Talk to a teacher or another adult from your school - If you were feeling
+bh37b : Talk to your parents or someone else in your family - If you were feeling
+bh37c : Get help from a counselor or therapist - If you were feeling very sad, st
+bh37d : Talk to your friends - If you were feeling very sad, stressed, lonely, or
+bh37e : Be afraid to get help - If you were feeling very sad, stressed, lonely, o
+bh37f : Not know what to do - If you were feeling very sad, stressed, lonely, or
+bh38 : In the past year, did you want to talk to a counselor or therapist about f
+bh39 : In the past year, did you get help from a counselor or therapist when you
+bh40 : In the past year, where did you get help from a counselor or therapist? (M
+bh40a : Nowhere - Got help when needed it only - In the past year, where did you
+bh40b : At school - Got help when needed it only - In the past year, where did yo
+bh40c : From a counselor or therapist not from my school - Got help when needed i
+bh40d : Somewhere else - Got help when needed it only - In the past year, where d
+bh40e : I don't know - Got help when needed it only - In the past year, where did
+bh41 : In the past year, did an adult at school refer or connect you to a counsel
+bh42 : If you were very sad, stressed, lonely, or depressed, would any of these t
+bh42a : I would not know where to go for help - If you were very sad, stressed, l
+bh42b : There isn't anyone I could talk to - If you were very sad, stressed, lone
+bh42c : They wouldn't understand - If you were very sad, stressed, lonely, or dep
+bh42d : People would think there is something wrong with me - If you were very sa
+bh42e : My parents might find out - If you were very sad, stressed, lonely, or de
+bh42f : Other students might find out - If you were very sad, stressed, lonely, o
+bh42g : I wouldn't have a way to pay for it - If you were very sad, stressed, lon
+bh42h : I wouldn't want to talk to a counselor or therapist - If you were very sa
+bh42i : Other reasons - If you were very sad, stressed, lonely, or depressed, wou
+bh42j : Does not apply, none of these things would stop me from talking to a coun
+c1 : A drink of an alcoholic beverage (other than a sip or two) - About how old w
+c2 : Part or all of a cigarette - About how old were you the first time you tried
+c3 : A vape product such as an e-cigarette (JUUL), vape pen, or mod - About how o
+c4 : Marijuana (smoke, eat, or drink) - About how old were you the first time you
+c5 : Any other illegal drug, or pill to get 'high' - About how old were you the f
+c6 : Lifetime, used heroin?
+c7 : Lifetime, used tranquilizers or sedatives (Xanax, Klonopin, Ativan, Valium)?
+c8 : Lifetime, used appetite suppressants (Didrex, Dexedrine, Xenadrine, Skittles
+c9 : Lifetime, used Ritalin or Adderall or other prescription stimulant?
+c10_c6 : If you drink alcohol, how much do you usually drink?
+c11 : If you use marijuana or other drugs, how 'high' do you usually like to get?
+c12_c7 : Have you used alcoholic beverages, marijuana, or other drugs in the past
+c12_c7a : Does not apply, I haven't used alcohol, marijuana, or other drugs in th
+c12_c7b : To experiment (try using) - Past 12 months, have you used AOD in for an
+c12_c7c : To get high - Past 12 months, have you used AOD in for any of the reaso
+c12_c7d : To have a good time with friends - Past 12 months, have you used AOD in
+c12_c7e : To fit in with a group you like - Past 12 months, have you used AOD in
+c12_c7f : Because of boredom - Past 12 months, have you used AOD in for any of th
+c12_c7g : To relax - Past 12 months, have you used AOD in for any of the reasons?
+c12_c7h : To get away from problems - Past 12 months, have you used AOD in for an
+c12_c7i : Because of anger or frustration - Past 12 months, have you used AOD in
+c12_c7j : To get through the day - Past 12 months, have you used AOD in for any o
+c12_c7k : Because it made you feel better - Past 12 months, have you used AOD in
+c12_c7l : To seek deeper insights and understanding - Past 12 months, have you us
+c12_c7m : None of the above - Past 12 months, have you used AOD in for any of the
+c13 : Has using alcohol, marijuana, or other drugs ever caused you to have any of
+c13a : Does not apply; I've never used alcohol or drugs - Has using AOD caused yo
+c13b : Have problems with emotions, nerves, or mental health - Has using AOD caus
+c13c : Get into trouble or have problems with the police - Has using AOD caused y
+c13d : Have money problems - Has using AOD caused you to have any of the problem?
+c13e : Miss school - Has using AOD caused you to have any of the problem?
+c13f : Have problems with schoolwork - Has using AOD caused you to have any of th
+c13g : Fight with others - Has using AOD caused you to have any of the problem?
+c13h : Damage a friendship - Has using AOD caused you to have any of the problem?
+c13i : Physically hurt or injure yourself - Has using AOD caused you to have any
+c13j : Have unwanted or unprotected sex - Has using AOD caused you to have any of
+c13k : Forget what happened or pass out - Has using AOD caused you to have any of
+c13l : Been suspended from school - Has using AOD caused you to have any of the p
+c13m : I've used alcohol or drugs but never had any of these problems - Has using
+c14 : If you use alcohol, marijuana, or another drug, have you had any of the fol
+c14a : Does not apply; I have not used alcohol or drugs - If you use AOD, have yo
+c14b : Found you had to increase how much you use to have the same effect as befo
+c14c : Frequently spent a lot of time getting, using, or being hung over from usi
+c14d : Used alcohol or drugs a lot more than you intended - If you use AOD, have
+c14e : Used alcohol or drugs when you were alone - If you use AOD, have you...
+c14f : Your use of alcohol or drugs often kept you from doing a normal activity -
+c14g : You didn't feel OK unless you had something to drink or used a drug - If y
+c14h : Thought about reducing or stopping use - If you use AOD, have you...
+c14i : Told yourself you were not going to use but found yourself using anyway -
+c14j : Spoke with someone about reducing or stopping use - If you use AOD, have y
+c14k : Attended counseling, a program, or group to help you reduce or stop use -
+c14l : I use alcohol or drugs but have not experienced any of these things - If y
+c15 : Have you ever felt that you needed help for your alcohol or other drug use?
+c16 : How likely is it that a student would find help at your school from a couns
+c17 : How likely is it that a student will be suspended, expelled, or transferred
+c18_c8 : How do most students at your school who drink alcohol usually get it? (M
+c18_c8a : At school - How do most students at your school who drink alcohol usual
+c18_c8b : At parties - How do most students at your school who drink alcohol usua
+c18_c8c : At concerts or other social events - How do most students at your schoo
+c18_c8d : At their own home - How do most students at your school who drink alcoh
+c18_c8e : From adults at friends' homes - How do most students at your school who
+c18_c8f : From friends or another teenager - How do most students at your school
+c18_c8g : Get adults to buy it for them - How do most students at your school who
+c18_c8h : Buy it themselves from a store - How do most students at your school wh
+c18_c8i : At bars, clubs, or gambling casinos - How do most students at your scho
+c18_c8j : Other - How do most students at your school who drink alcohol usually g
+c18_c8k : Don't know - How do most students at your school who drink alcohol usua
+c19_c9 : How do most kids at your school who use marijuana usually get it? (Mark
+c19_c9a : At school - How do most kids at your school who use marijuana usually g
+c19_c9b : At parties - How do most kids at your school who use marijuana usually
+c19_c9c : At concerts or other social events - How do most kids at your school wh
+c19_c9d : At their own home - How do most kids at your school who use marijuana u
+c19_c9e : From an adult acquaintance - How do most kids at your school who use ma
+c19_c9f : From friends or another teenager - How do most kids at your school who
+c19_c9g : Buy it at a marijuana dispensary - How do most kids at your school who
+c19_c9h : At bars or clubs - How do most kids at your school who use marijuana us
+c19_c9i : Other - How do most kids at your school who use marijuana usually get i
+c19_c9j : Don't know - How do most kids at your school who use marijuana usually
+c20_c10 : Having one or two drinks of any alcoholic beverage nearly every day - H
+c21_c11 : Trying marijuana once or twice - How do you feel about someone your age
+c22_c12 : Using marijuana once a month or more regularly - How do you feel about
+c23_c13 : Past 12 months, have you talked with at least one of your parents/guard
+c24_c14 : Past 12 months, have you heard, read, or watched any messages about not
+c25_c15 : Take one or two drinks of alcohol nearly every day - How wrong do your
+c26_c16 : Smoke tobacco - How wrong do your parents or guardians feel it would be
+c27_c17 : Use vape products such as e-cigarettes (JUUL), vape pens, or mods - How
+c28_c18 : Use marijuana (smoke, eat, vape, or drink) - How wrong do your parents
+c29_c19 : Use prescription drugs to get high or for reasons other than prescribed
+c30_c20 : Take one or two drinks of alcohol nearly every day - How wrong would yo
+c31_c21 : Smoke tobacco - How wrong would your close friends feel it would be if
+c32_c22 : Use vape products such as e-cigarettes (JUUL), vape pens, or mods - How
+c33_c23 : Use marijuana (smoke, eat, vape, or drink) - How wrong would your close
+c34_c24 : Use prescription drugs to get high or for reasons other than prescribed
+c35 : Lifetime, how many times have you ever driven a car when you had been using
+mc25 : Lifetime, how many times have you ridden in a car driven by someone who ha
+cs1 : My school offers electives that I am interested in taking. - How strongly d
+cs2 : My school offers before and after school activities that I am interested in
+cs3 : My school offers summer activities that I am interested in participating in
+cs4 : During class time, I engage in activities with organizations from my commun
+cs5 : The books and lessons used in my classes include examples of people from di
+cs6 : The books and lessons used in my classes include examples of people from di
+cs7 : My school brings in local community leaders and residents to talk to studen
+cs8 : My parents/guardians know how to support me at school. - How strongly do yo
+cs9 : Adults at this school encourage me to work hard so I can be successful in c
+cs10 : My teachers work hard to help me with my schoolwork when I need it. - How
+cs11 : Teachers show how classroom lessons are helpful to students in real life.
+cs12 : Teachers give students a chance to take part in classroom discussions or a
+cs13 : Teachers go out of their way to help students. - How strongly do you agree
+cs14 : Teachers help students catch up when they return from an absence.  - How s
+cs15 : My teachers give me useful feedback on my work. - How strongly do you agre
+cs16 : Challenges related to bullying and harassment. - I know where to go or who
+cs17 : College and career planning. - I know where to go or who to contact at sch
+cs18 : Counseling to help me with stress, feeling sad, family issues, alcohol, or
+cs19 : Dental care. - I know where to go or who to contact at school for help wit
+cs20 : Distance learning supports when I have to do schoolwork from home. - I kno
+cs21 : Emergency assistance. - I know where to go or who to contact at school for
+cs22 : Accessing food. - I know where to go or who to contact at school for help
+cs23 : Language supports. - I know where to go or who to contact at school for he
+cs24 : LGBTQ supports. - I know where to go or who to contact at school for help
+cs25 : Medical care when I am sick or need a checkup. - I know where to go or who
+cs26 : Selecting classes for the current or next school year. - I know where to g
+cs27 : Tutoring services. - I know where to go or who to contact at school for he
+cs28 : I participate in making decisions with adults at school about how to creat
+cs29 : Students feel like they can express their ideas to adults at my school on
+cs30 : Adults at my school take students' ideas for school improvement seriously.
+cs31 : Students in/from this school respect each other's differences. - How stron
+cs32 : Adults/teachers in this school respect differences in students. - How stro
+cs33 : Teachers show that they think it is important for students of different ra
+cs34 : I have been disrespected by an adult at this school because of my race, et
+cs35 : There is a lot of tension in this school between people of different cultu
+ctag1 : Teachers and other adults at this school treat all students with respect.
+ctag2 : Teachers and other adults encourage me to work hard in school so I can be
+ctag3 : The teachers and other adults work hard to help me with my schoolwork whe
+ctag4 : Teachers show how classroom lessons are important and helpful to me in re
+ctag5 : Teachers give me a chance to take part in classroom discussions or activi
+ctag6 : The books and lessons in my classes include examples of my race or ethnic
+ctag7 : All students are treated fairly when they break school rules.
+ctag8 : I have been disrespected or mistreated by an adult at this school because
+ctag9 : There is a lot of tension in this school between different cultures, race
+ctag10 : The schoolyard and buildings are clean and in good condition.
+d1 : Have you ever vaped tobacco or nicotine?
+d2 : How old were you when you first tried vaping?
+d3 : - Why did you first use vapes? (Mark all that apply.)
+d3a : To fit in/peer pressure - Why did you first use vapes? (Mark all that apply
+d3b : A family member used them - Why did you first use vapes? (Mark all that app
+d3c : To try to quit using other tobacco products, such as cigarettes - Why did y
+d3d : They cost less than other tobacco products, such as cigarettes - Why did yo
+d3e : They were easier to get than other tobacco products, such as cigarettes - W
+d3f : They are less harmful than other forms of tobacco, such as cigarettes - Why
+d3g : They were available in flavors I like - Why did you first use vapes? (Mark
+d3h : I could use them unnoticed at home or at school - Why did you first use vap
+d3i : It looks cool - Why did you first use vapes? (Mark all that apply.)
+d3j : I was curious about them - Why did you first use vapes? (Mark all that appl
+d3k : To relax or relieve stress or anxiety - Why did you first use vapes? (Mark
+d3l : For the nicotine buzz - Why did you first use vapes? (Mark all that apply.)
+d3m : To control my weight - Why did you first use vapes? (Mark all that apply.)
+d3n : For some other reason - Why did you first use vapes? (Mark all that apply.)
+d4 : Have you vaped tobacco or nicotine in the past 30 days?
+d5 : Why do you currently use vapes? (Mark all that apply.)
+d5a : To fit in/peer pressure - Why do you currently use vapes? (Mark all that ap
+d5b : A family member used them - Why do you currently use vapes? (Mark all that
+d5c : To try to quit using other tobacco products, such as cigarettes - Why do yo
+d5d : They cost less than other tobacco products, such as cigarettes - Why do you
+d5e : They are easier to get than other tobacco products, such as cigarettes - Wh
+d5f : They are less harmful than other forms of tobacco, such as cigarettes - Why
+d5g : They are available in flavors I like - Why do you currently use vapes? (Mar
+d5h : I can use them unnoticed at home or at school - Why do you currently use va
+d5i : It looks cool - Why do you currently use vapes? (Mark all that apply.)
+d5j : To relax or relieve stress or anxiety - Why do you currently use vapes? (Ma
+d5k : To focus or concentrate - Why do you currently use vapes? (Mark all that ap
+d5l : For the nicotine buzz - Why do you currently use vapes? (Mark all that appl
+d5m : Because I am 'hooked' - Why do you currently use vapes? (Mark all that appl
+d5n : To control my weight - Why do you currently use vapes? (Mark all that apply
+d5o : For some other reason - Why do you currently use vapes? (Mark all that appl
+d6 : How do you usually get your vapes (or pods or e-liquid)?
+d7 : Where do you usually buy your vapes (or pods or e-liquid)?
+d8 : Have you ever purchased a vaping device (including disposable devices), pod,
+d9 : Compared to one year ago, are you now vaping more, about the same, or less t
+d10 : Would you like to quit vaping?
+d11 : How likely are you to try to quit vaping?
+d12 : How much control do you have over whether you quit vaping?
+d13 : How hard would it be for you to refuse or say 'no' to a friend who offered
+d14 : How likely do you think it is that you will vape at least one time in the n
+d15 : Think about a group of 100 students (about three classrooms) in your grade.
+d16 : How do you feel about someone your age vaping nicotine or tobacco multiple
+d17 : How do you think your close friends would feel about you vaping nicotine or
+d18 : Have you ever smoked cigarettes?
+d19 : How old were you when you first tried cigarettes?
+d20 : Have you smoked cigarettes in the past 30 days?
+d21 : Why do you currently smoke cigarettes? (Mark all that apply.)
+d21a : To fit in/peer pressure - Why do you currently smoke cigarettes? (Mark all
+d21b : A family member smokes them - Why do you currently smoke cigarettes? (Mark
+d21c : They are easier to get than other tobacco products, such as vapes - Why do
+d21d : They cost less than other tobacco products, such as vapes - Why do you cur
+d21e : They are less harmful than other forms of tobacco, such as vapes - Why do
+d21f : They are available in flavors I like - Why do you currently smoke cigarett
+d21g : It looks cool - Why do you currently smoke cigarettes? (Mark all that appl
+d21h : To relax or relieve stress or anxiety - Why do you currently smoke cigaret
+d21i : To focus or concentrate - Why do you currently smoke cigarettes? (Mark all
+d21j : For the nicotine buzz - Why do you currently smoke cigarettes? (Mark all t
+d21k : Because I am 'hooked' - Why do you currently smoke cigarettes? (Mark all t
+d21l : To control my weight - Why do you currently smoke cigarettes? (Mark all th
+d21m : For some other reason - Why do you currently smoke cigarettes? (Mark all t
+d22 : How do you usually get your cigarettes?
+d23 : Where do you usually buy your cigarettes?
+d24 : Have you ever purchased cigarettes (or one cigarette) from someone at schoo
+d25 : Compared to one year ago, are you now smoking cigarettes more, about the sa
+d26 : Would you like to quit smoking cigarettes?
+d27 : How likely are you to quit smoking cigarettes?
+d28 : How much control do you have over whether you quit smoking cigarettes?
+d29 : How hard would it be for you to refuse or say 'no' to a friend who offered
+d30 : How likely do you think it is that you will smoke one or more cigarettes in
+d31 : About how many students do you think smoke cigarettes at least once a month
+d32 : How do you feel about someone your age smoking one or more packs of cigaret
+d33 : How do you think your close friends would feel about you smoking one or mor
+d34 : Have lessons about tobacco and its effects on the body - During the past 12
+d35 : Practice different ways to refuse or say 'no' to tobacco offers - During th
+d36 : During the past 12 months, have you talked with at least one of your parent
+d37 : Go to a special group or class - In the past 12 months, did you do any of t
+d38 : Talk to an adult at your school about how to quit - In the past 12 months,
+d39 : Talk to a peer helper about how to quit - In the past 12 months, did you do
+dasm1 : How safe do you feel in the neighborhood where you live?
+dasm2 : Where do you usually go right after school is over?
+dasm3 : What do you usually do after school is over? (Mark all that apply)
+dasm3a : Do your schoolwork (homework or studying) - What do you usually do after
+dasm3b : Get help with your schoolwork from an adult (such as a tutor) - What do
+dasm3c : Take private classes or lessons such as art, music, or dance - What do y
+dasm3d : Play or practice a sport - What do you usually do after school is over?
+dasm3e : Hang out with friends (talking, playing games, going to the mall or a mo
+dasm3f : Watch TV or play video games - What do you usually do after school is ov
+dasm3g : Do religious activities or get religious instruction - What do you usual
+dasm3h : Work at a job - What do you usually do after school is over?
+dasm3i : Other - What do you usually do after school is over?
+dasm4 : Please mark whether you agree with each of the following statements. (Mar
+dasm4a : My school doesn't have an afterschool program.
+dasm4b : I don't know if my school has an afterschool program.
+dasm4c : I wish my school had an afterschool program.
+dasm4d : I don't know much about the afterschool program.
+dasm4e : It has activities that we usually don't have during the school day.
+dasm4f : The afterschool program doesn't interest me.
+dasm4g : It is a safe place to be after school.
+dasm4h : It helps you with schoolwork.
+dasm4i : The students that attend it really like it.
+dasm4j : I do not attend, but I would like to.
+dasm5 : In a normal school week, how many days do you usually go to your school's
+dfc1 : During the past 30 days, have you used prescription drugs not prescribed t
+dfc2 : Have one or two drinks of an alcoholic beverage nearly every day - How muc
+dfc3 : Use marijuana once or twice a week - How much do people risk harming thems
+dfc4 : Use prescription drugs not prescribed to them - How much do people risk ha
+dfc5 : How do you feel about someone your age having one or two drinks of an alco
+dfc6 : Have one or two drinks of an alcoholic beverage nearly every day - How wro
+dfc7 : Smoke cigarettes - How wrong do your friends feel it would be if you did t
+dfc8 : Use marijuana - How wrong do your friends feel it would be if you did the
+dfc9 : Use prescription drugs not prescribed to you - How wrong do your friends f
+dfc10 : Have one or two drinks of an alcoholic beverage nearly every day - How wr
+dfc11 : Smoke cigarettes - How wrong do your parents or guardians feel it would b
+dfc12 : Use marijuana - How wrong do your parents or guardians feel it would be f
+dfc13 : Use prescription drugs not prescribed to you - How wrong do your parents
+e1 : Exercise or do a physical activity for at least 20 minutes that made you swe
+e2 : Participate in a physical activity for at least 30 minutes that did not make
+e3 : Do exercises to strengthen or tone your muscles? - On how many of the past 7
+e4 : Drink milk or eat yogurt? - Past 24 hours, how many times did you...
+e5 : Drink soda pop? - Past 24 hours, how many times did you...
+e6 : Drink 100% fruit juices, such as orange, apple, or grape? - Past 24 hours, h
+e7 : Eat french fries, potato chips, or other fried potatoes? - Past 24 hours, ho
+e8 : Eat fruit? - Past 24 hours, how many times did you...
+e9 : Eat vegetables? - Past 24 hours, how many times did you...
+e10 : Has a doctor ever told you or your parent/guardian that you have asthma?
+e11 : Which of the following are you trying to do about your weight?
+e12 : Exercise - Past 30 days, did you do any of the following things to lose wei
+e13 : Eat less food, fewer calories, or foods low in fat - Past 30 days, did you
+e14 : Go without eating for 24 hours or more - Past 30 days, did you do any of th
+e15 : Take any diet pills, powders, or liquids without a doctor's advice - Past 3
+e16 : Vomit or take laxatives - Past 30 days, did you do any of the following thi
+e17 : How do you describe your weight?
+e18 : On an average school day, how many hours do you watch TV or play video game
+e19 : Past 12 months, on how many sports teams did you play?
+e20 : How often do you wear a seat belt riding in a car driven by someone else?
+e21 : Past 12 months, how often did you wear a helmet when you rode a bicycle, sk
+e22 : In an average week, on how many days do you have physical activity in your
+e23 : During an average physical education (P.E.) class, how many minutes do you
+e24 : Past 12 months, did you have a regular check up with a doctor when you were
+e25 : Past 12 months, did you visit a dentist for an examination, teeth cleaning,
+e26 : Past 7 days, how many days did you take a vitamin?
+e27 : Have you ever been taught about AIDS or HIV infection at school?
+e28_e27 : Past 12 months, have you had an episode of asthma or an asthma attack?
+e29_e28 : Past 12 months, have you ever had a cough, chest tightness, trouble bre
+e30_e29 : Past 12 months, have you been to the emergency room or stayed overnight
+e31_e30 : Past 12 months, have you used a medicine (an inhaler, puffer, or a brea
+e32_e31 : Past 30 days, about how many days each week have you had a cough, chest
+e33_e32 : Past 30 days, about how many nights did you wake up because of a cough,
+ht_feet : Number of feet - How tall are you without your shoes on?
+ht_inch : Number of inch - How tall are you without your shoes on?
+wt_100th : Hundreds column - How much do you weigh without your shoes on?
+wt_10th : Tens column - How much do you weigh without your shoes on?
+wt_1s : Ones column - How much do you weigh without your shoes on?
+height_inch : Height in inches
+weight_lb : Weight in pounds
+bmi : BMI
+bmicat : BMI-for-age category
+gh1 : My school is safe for guys who are not as 'masculine' as other guys.
+gh2 : My school is safe for girls who are not as 'feminine' as other girls.
+gh3 : My school is safe for students who are lesbian, gay, bisexual, transgender,
+gh4 : My school is safe for students with LGBTQ parents.
+gh5 : My school is safe for teachers and staff who are LGBTQ.
+gh6 : My school is safe for LGBTQ allies (people who are supportive of LGBTQ peop
+gh7 : Past 12 months, harassed/bullied because you are lesbian, gay, bisexual, as
+gh8 : Past 12 months, harassed/bullied because you aren't as 'masculine' as other
+gh9 : Past 12 months, harassed/bullied because you have LGBTQ parents or family m
+gh10 : Past 12 month, harassed/bullied because you have LGBTQ friends or because
+gh11 : Does your school have support groups or clubs for students who are LGBTQ a
+gh12 : Do you learn about LGBTQ people or issues in your classes at school?
+gh13 : If you wanted information and support from your school about sexual orient
+gh14 : A school counselor or school psychologist? - If you wanted information and
+gh15 : A teacher? - If you wanted information and support about sexual orientatio
+gh16 : A school principal or assistant principal? - If you wanted information and
+gh17 : Others adults at school (e.g., the school custodian, hallway monitor, or p
+gh18 : A friend at your school? - If you wanted information and support about sex
+gh19 : A sibling? - If you wanted information and support about sexual orientatio
+gh20 : Your parent or guardian? - If you wanted information and support about sex
+gh21 : A friend's parent or other adult not at school? - If you wanted informatio
+gh22 : Sexual orientation (lesbian, gay, bisexual, asexual, straight, etc.) - Sch
+gh23 : Gender identity or expression (transgender, non-binary, agender, not being
+gh24 : Sex (male or female)? - How often do you hear other students make negative
+gh25 : Sexual orientation (lesbian, gay, bisexual, asexual, straight, etc)? - How
+gh26 : Gender identity or expression (transgender, non-binary, agender, not being
+gh27 : Having LGBTQ parents or family members? - How often do you hear other stud
+gh28 : Having LGBTQ friends? - How often do you hear other students make negative
+gh29 : Sex (male or female)? - How often do you see or hear other students STOP O
+gh30 : Sexual orientation (lesbian, gay, bisexual, asexual, straight, etc.)? - Ho
+gh31 : Gender identity or expression (transgender, non-binary, agender, not being
+gh32 : Having LGBTQ parents or family members? - How often do you see or hear oth
+gh33 : Having LGBTQ friends? - How often do you see or hear other students STOP O
+gh34 : Sex (male or female)? - How often do you hear teachers or school staff mak
+gh35 : Sexual orientation (lesbian, gay, bisexual, asexual, straight, etc.)? - Ho
+gh36 : Gender identity or expression (transgender, non-binary, agender, not being
+gh37 : Having LGBTQ parents or family members? - How often do you hear teachers o
+gh38 : Having LGBTQ friends? - How often do you hear teachers or school staff mak
+gh39 : Sex (male or female)? - How often do you see or hear teachers or school st
+gh40 : Sexual orientation (lesbian, gay, bisexual, asexual, straight, etc.)? - Ho
+gh41 : Gender identity or expression (transgender, non-binary, agender, not being
+gh42 : Having LGBTQ parents or family members? - How often do you see or hear tea
+gh43 : Having LGBTQ friends? - How often do you see or hear teachers or school st
+gh44 : If another student was bullying me, I would tell the principal or assistan
+gh45 : If another student was bullying me, I would tell one of the teachers or ot
+gh46 : If I tell a teacher that someone is bullying me, the teacher will do somet
+gh47 : There are adults at this school I could turn to if I had a personal proble
+gs1 : Does your school or neighborhood offer interesting activities for people yo
+gs2 : Which of the following are available for people your age to do after school
+gs2a : Organized sport(s) - Which of the following are available for people your
+gs2b : Scouting - Which of the following are available for people your age to do
+gs2c : Clubs - Which of the following are available for people your age to do aft
+gs2d : Afterschool programs at school - Which of the following are available for
+gs2e : Afterschool programs outside of school - Which of the following are availa
+gs2f : Classes or lessons (such as art, music, dance, or theatre) - Which of the
+gs2g : Religious activities - Which of the following are available for people you
+gs2h : Tutoring or mentoring - Which of the following are available for people yo
+gs2i : None of the above - Which of the following are available for people your a
+gs2j : Other activities - Which of the following are available for people your ag
+gs2k : Don't know - Which of the following are available for people your age to d
+gs3 : If your community was going to provide new activities for people your age,
+gs3a : Organized sports and recreation - If your community was going to provide n
+gs3b : Arts, music, dance, and drama - If your community was going to provide new
+gs3c : Computer, video production, and photography - If your community was going
+gs3d : Volunteering to help others, animals, or the environment - If your communi
+gs3e : Tutors and mentors - If your community was going to provide new activities
+gs3f : Youth clubs and centers - If your community was going to provide new activ
+gs3g : Job readiness and work internships - If your community was going to provid
+gs3h : Counseling - If your community was going to provide new activities for peo
+gs3i : Alcohol and drug treatment - If your community was going to provide new ac
+gs4 : If you wanted to get a gun, how easy would it be for you to get one?
+gs5 : Are there adults you feel close to who use illegal drugs (marijuana, cocain
+gs6 : Are there adults you feel close to who are gang members?
+gs7 : Are there adults you feel close to who have gotten in trouble with the poli
+gs8 : Are there adults you feel close to who sell or deal drugs?
+gs9 : Are there adults you feel close to who would approve of you hanging out wit
+gs10 : Are there adults you feel close to who would approve of you becoming a gan
+gs11 : Are there gang members at your school?
+gs12 : Are there gang members in your neighborhood?
+gs13 : How many of your friends are in a gang?
+gs14 : Gotten into fights - past 12 months, at your school, have gang members don
+gs15 : Provided protection for each other - past 12 months, at your school, have
+gs16 : Stolen things or robbed people - past 12 months, at your school, have gang
+gs17 : Damaged or destroyed property - past 12 months, at your school, have gang
+gs18 : Sold drugs - past 12 months, at your school, have gang members done the fo
+gs19 : Carried weapons (gun, knife, club, etc.) - past 12 months, at your school,
+gs20 : Gotten into fights - past 12 months, in your neighborhood, have gang membe
+gs21 : Provided protection for each other - past 12 months, in your neighborhood,
+gs22 : Stolen things or robbed people - past 12 months, in your neighborhood, hav
+gs23 : Damaged or destroyed property - past 12 months, in your neighborhood, have
+gs24 : Helped out in the community - past 12 months, in your neighborhood, have g
+gs25 : Sold drugs - past 12 months, in your neighborhood, have gang members done
+gs26 : Carried weapons (gun, knife, club, etc.) - past 12 months, in your neighbo
+gs27 : Past 12 months, how many times have you been physically hurt or threatened
+gs28 : Past 12 months, how many times have you sold drugs to someone?
+gs29 : Past 12 months, how many times have you been in a physical fight between g
+gs30 : Past 12 months, how many times have you used any weapons to threaten or bu
+gs31 : Past 12 months, how many times have you stolen or tried to steal a car or
+gs32 : Past 12 months, how many times have you been in trouble with the police?
+gs33 : Have you ever been a member of a gang?
+gs34 : How old were you when you first joined a gang?
+gs35 : What was the main reason why you joined this gang?
+gs36 : How many members are there in this gang?
+gs37 : If you once considered yourself a member of a gang but do not now, what wa
+lc1 : Adults at this school treat all students with respect. - How strongly do yo
+lc2 : Students treat teachers with respect. - How strongly do you agree or disagr
+lc3 : The school rules are fair. - How strongly do you agree or disagree with the
+lc4 : All students are treated fairly when they break school rules. - How strongl
+lc5 : The rules at this school are too strict. - How strongly do you agree or dis
+lc6 : It is easy for students to get kicked out of class or suspended. - How stro
+lc7 : Students get in trouble for breaking small rules. - How strongly do you agr
+lc8 : I have been disrespected by an adult at this school because of my race, eth
+lc9 : There is a lot of tension between people of different cultures, races, or e
+lc10 : Adults in this school respect differences in students. - How strongly do y
+lc11 : Students in this school respect each other's differences. - How strongly d
+lc12 : Teachers show that it is important for students of different races and cul
+lc13 : This school is a supportive and inviting place for students to learn. - Ho
+lc14 : Teachers help students catch up on schoolwork when they return from an abs
+lc15 : This school encourages students to understand how others think and feel. -
+lc16 : This school helps students resolve conflicts with one another. - How stron
+lc17 : When there is a conflict between people, this school tries to make sure al
+lc18 : At my school there is a teacher or other adult who would understand my pro
+lc19 : At my school there is a teacher or other adult who would be helpful to me
+lc20 : At my school there is a teacher or other adult who makes me feel good abou
+lc21 : At my school there is a teacher or other adult who I can count on to help
+lc22 : At my school there is a teacher or other adult who would be helpful to me
+lc23 : I feel like I am a part of my neighborhood. - How strongly do you agree or
+lc24 : I feel close to people in my neighborhood. - How strongly do you agree or
+lc25 : I am happy to live in my neighborhood. - How strongly do you agree or disa
+lc26 : I feel safe in my neighborhood. - How strongly do you agree or disagree wi
+lc27 : The police in my neighborhood are helping to reduce crime and improve safe
+lc28 : During the past 30 days, on how many days did you not go to school because
+lc29 : I have participated in groups or organizational activities like clubs, spo
+lc30 : I have participated in community efforts to create positive change (for ex
+r1 : I have high goals and expectations for myself.
+r2 : I plan to graduate from high school.
+r3 : I plan to go to college or some other school after high school.
+r4 : I am looking forward to a successful career.
+r5 : I know where to go for help with a problem.
+r6 : I try to work out problems by talking or writing about them.
+r7 : I can work out my problems.
+r8 : I don't expect very much of myself in the future.
+r9 : I can do most things if I try.
+r10 : I can work with someone who has different opinions than mine.
+r11 : There are many things that I do well.
+r12 : I listen to other students' ideas.
+r13 : I feel bad when someone gets their feelings hurt.
+r14 : I try to understand what other people go through.
+r15 : When I need help, I find someone to talk with.
+r16 : I enjoy working together with other students on class activities.
+r17 : When I work in school groups, I do my fair share.
+r18 : I stand up for myself without putting others down.
+r19 : I try to understand how other people feel and think.
+r20 : I trust my ability to solve difficult problems.
+r21 : There is a purpose to my life.
+r22 : I understand my moods and feelings.
+r23 : I understand why I do what I do.
+r24 : I have a friend about my own age who really cares about me.
+r25 : I have a friend about my own age who talks with me about my problems.
+r26 : I have a friend about my own age who helps me when I'm having a hard time.
+r27 : My friends get into a lot of trouble.
+r28 : My friends try to do what is right.
+r29 : My friends do well in school.
+r30 : In my home, a parent or adult expects me to follow the rules.
+r31 : In my home, a parent or adult is interested in my school work.
+r32 : In my home, a parent or adult believes that I will be a success.
+r33 : In my home, a parent or adult talks with me about my problems.
+r34 : In my home, a parent or adult always wants me to do my best.
+r35 : In my home, a parent or adult listens to me when I have something to say.
+r36 : At home, I do fun things or go fun places with my parents or other adults.
+r37 : At home, I do things that make a difference.
+r38 : At home, I help make decisions with my family.
+r39 : Who really cares about me - Outside of my home and school, there is an adul
+r40 : Who tells me when I do a good job - Outside of my home and school, there is
+r41 : Who notices when I am upset about something - Outside of my home and school
+r42 : Who believes that I will be a success - Outside of my home and school, ther
+r43 : Who always wants me to do my best - Outside of my home and school, there is
+r44 : Whom I trust - Outside of my home and school, there is an adult...
+r45 : Outside of my home and school, I am part of clubs, sports teams, church/tem
+r46 : Outside of my home and school, I am involved in music, art, literature, spo
+r47 : Outside of my home and school, I help other people.
+sb1 : About what percent of students in your school grade do you think ever had s
+sb2 : For teens your age, abstinence (not having sexual intercourse) is a better
+sb3 : For some teens under 18 years old, it is a good decision to have a baby.
+sb4 : What your parents think about teenagers having sex? - In the past 6 months,
+sb5 : Your questions about sex? - In the past 6 months, have you talked with your
+sb6 : Reasons why you shouldn't have sex at your age? - In the past 6 months, hav
+sb7 : How your life would change if you became a father or mother while you're a
+sb8 : Birth control? - In the past 6 months, have you talked with your parents or
+sb9 : AIDS/HIV and other sexually transmitted diseases? - In the past 6 months, h
+sb10 : How likely do you think it is that you will choose to have sexual intercou
+sb11 : Have you ever had sexual intercourse?
+sb12 : How old were you when you had sexual intercourse for the first time?
+sb13 : During your life, with how many people have you had sexual intercourse?
+sb14 : During the past 3 months, with how many people did you have sexual interco
+sb15 : Did you drink alcohol or use drugs before you had sexual intercourse the l
+sb16_sb13 : The last time you had sexual intercourse, did you or your partner use
+sb17 : The last time you had sexual intercourse, what one method did you or your
+sb18 : How many times have you been pregnant or gotten someone pregnant?
+sb19_sb14 : Have you ever been forced to have sexual intercourse when you did not
+sc1 : Students at this school are motivated to learn.
+sc2 : Students from this school are motivated to learn.
+sc3 : Adults at this school encourage me to work hard so I can be successful in c
+sc4 : Adults from this school encourage me to work hard so I can be successful in
+sc5 : My teachers work hard to help me with my schoolwork when I need it.
+sc6 : Teachers show how classroom lessons are helpful to students in real life.
+sc7 : Teachers give students a chance to take part in classroom discussions or ac
+sc8 : This school is a supportive and inviting place for students to learn.
+sc9 : Teachers go out of their way to help students.
+sc10 : Teachers help students catch up when they return from an absence.
+sc11 : Teachers help students catch up after being absent from online classes.
+sc12 : My teachers give me useful feedback on my work.
+sc13 : Adults at this school treat all students with respect.
+sc14 : Adults from this school treat all students with respect.
+sc15 : Students treat teachers with respect.
+sc16 : The school rules are fair.
+sc17 : All students are treated fairly when they break school rules.
+sc18 : This school clearly informs students what would happen if they break schoo
+sc19 : The rules in this school are too strict.
+sc20 : It is easy for students to get kicked out of class or get suspended.
+sc21 : It is easy for students to get kicked out of class (in person or remote) o
+sc22 : Students get in trouble for breaking small rules.
+sc23 : Rules in this school are made clear to students.
+sc24 : School rules are made clear to students.
+sc25 : This school makes it clear how students are expected to act.
+sc26 : Students enjoy doing things with each other during school activities.
+sc27 : Students care about each other.
+sc28 : Students treat each other with respect.
+sc29 : Students get along well with each other.
+sc30 : This school encourages students to feel responsible for how they act.
+sc31 : This school encourages students to understand how others think and feel.
+sc32 : Students are taught that they can control their own behavior.
+sc33 : This school helps students resolve conflicts with one another.
+sc34 : This school encourages students to care about how others feel.
+sc35 : Teachers here make it clear to students that bullying is not tolerated.
+sc36 : Teachers make it clear to students that bullying is not tolerated.
+sc37 : If another student was bullying me, I would tell one of the teachers or st
+sc38 : If another student was bullying me, I would tell one of the teachers or sc
+sc39 : Students tell teachers when other students are being bullied.
+sc40 : If I tell a teacher that someone is bullying me, the teacher will do somet
+sc41 : Students here try to stop bullying when they see it happening.
+sc42 : Students try to stop bullying when they see it happening.
+sc43 : I have been disrespected by an adult at this school because of my race, et
+sc44 : I have been disrespected by an adult from this school because of my race,
+sc45 : There is a lot of tension in this school between people of different cultu
+sc46 : Students in this school respect each other's differences (for example, gen
+sc47 : Students from this school respect each other's differences (for example, g
+sc48 : Adults in this school respect differences in students (for example, gender
+sc49 : Teachers from this school respect differences in students (for example, ge
+sc50 : Teachers show that they think it is important for students of different ra
+sc51 : Teachers show that they think it is important for students of different ra
+sc52 : The schoolyard and buildings are clean and in good condition.
+sc53 : My classroom is so crowded it is hard to concentrate and learn.
+sc54 : I eat my lunch at the right time of day.
+sc55 : I have plenty of time to eat my lunch.
+sc56 : The school grounds are kept clean.
+sc57 : Students pay attention in class.
+sc58 : Students pay attention during class.
+sc59 : Students try their best in school.
+sc60 : Students try their best on schoolwork.
+sc61 : Students usually follow the rules at school.
+sc62 : Students turn in their homework on time.
+sc63 : This school promotes academic success for all students.
+sc64 : When there is a conflict between people, this school tries to make sure al
+sc65 : This school has clean and drinkable water.
+sel1 : I can work out my problems.
+sel2 : I can do most things if I try.
+sel3 : There are many things that I do well.
+sel4 : There is a purpose to my life.
+sel5 : My intelligence is something I cannot change very much.
+sel6 : I understand my moods and feelings.
+sel7 : I understand why I do what I do.
+sel8 : I enjoy working together with other students on class activities.
+sel9 : When I do not understand something, I ask the teacher again and again unti
+sel10 : I try to answer all the questions asked in class.
+sel11 : When I try to solve a math problem, I will not stop until I find a final
+sel12 : I accept responsibility for my actions.
+sel13 : I am looking forward to a successful career.
+sel14 : When I make a mistake I admit it.
+sel15 : I can deal with being told no.
+sel16 : I feel bad when someone gets their feelings hurt.
+sel17 : When I need help I find someone to talk with.
+sel18 : I try to understand what other people go through.
+sel19 : I have high goals and expectations for myself.
+sel20 : I try to understand how other people feel and think.
+sel21 : I can wait for what I want.
+sel22 : Challenging myself will not make me any smarter.
+sel23 : I don't bother others when they are busy.
+sel24 : I think before I act.
+sel25 : When I work in school groups, I do my fair share.
+sel26 : I try to work out my problems by talking or writing about them.
+sel27 : There are some things I am not capable of learning.
+sel28 : I like to listen to other students' ideas in class.
+sel29 : I don't expect very much of myself in the future.
+sel30 : I trust my ability to solve difficult problems.
+sel31 : If I am not naturally smart in a subject, I will never do well in it.
+sel32 : On most days I feel GRATEFUL.
+sel33 : On most days I feel THANKFUL.
+sel34 : On most days I feel APPRECIATIVE.
+sel35 : On most days I feel ENERGETIC.
+sel36 : On most days I feel ACTIVE.
+sel37 : On most days I feel ENTHUSIASTIC.
+sel38 : My family members really help and support one another.
+sel39 : There is a feeling of togetherness in my family.
+sel40 : My family really gets along well with each other.
+sel41 : I have a friend my age who really cares about me.
+sel42 : I have a friend my age who talks with me about my problems.
+sel43 : I have a friend my age who helps me when I'm having a hard time.
+sm1 : Do you have someone in your family who is currently in the military?
+sm2 : Who in your family is currently in the military?
+sm2a : No one in my family is in the military - Who in your family is currently i
+sm2b : Father - Who in your family is currently in the military?
+sm2c : Mother - Who in your family is currently in the military?
+sm2d : Brother or sister - Who in your family is currently in the military?
+sm2e : Grandparent or other relative - Who in your family is currently in the mil
+sm2f : Don't know - Who in your family is currently in the military?
+sm3 : I feel proud of my family.
+sm4 : My family is very close, and we support each other.
+sm5 : My family gets support from relatives and friends.
+sm6 : I feel supported by other families in my community.
+sm7 : I feel that I have more responsibilities at home than my friends.
+sm8 : I have traveled a lot and have seen many interesting places.
+sm9 : I am more independent than many of my friends.
+sm10 : I know how to solve problems in my life better than most of my friends
+sm11 : I am more interested in volunteering and helping others than are many of m
+sm12 : When I grow up, I would like to join the military.
+sm13 : Adults in this school respect my family.
+sm14 : I have a hard time paying attention in school.
+sm15 : My parents help me with my school work.
+sm16 : My parents come to school to meet my teachers or to attend events.
+sm17 : Other students in school do not really understand my family life.
+sm18 : I have a hard time making friends because I have to change schools often.
+sm19 : Past 30 days, how often did you feel full of energy?
+sm20 : Past 30 days, how often did you feel happy?
+sm21 : Past 30 days, how often did you feel like everything is hard to do?
+sm22 : Past 30 days, how often did you feel like nothing makes you happy?
+sm23 : Past 30 days, how often did you feel proud?
+sm24 : Past 30 days, how often did you feel restless, cannot stay still in one pl
+sm25 : Past 30 days, how often did you feel good about life?
+sm26 : Past 30 days, how often did you feel nervous?
+sm27 : Past 30 days, how often did you feel that you do not have much hope?
+sm28 : Past 30 days, how often did you feel excited?
+sm29 : Past 30 days, how often did you feel like you are not important?
+sm30 : Past 30 days, how often did you feel strong?
+sm31 : In the last five years, how many times did you change your school because
+sm32 : If you changed schools, did you have any difficulties because your course
+sm33 : Do you have someone in your family who is in the military now or sometime
+sm34 : How many times in the last 10 years did any member of your family leave ho
+sm35 : I feel that my family makes an important sacrifice for our country because
+sm36 : The military is doing many things to help my family.
+sm37 : I feel that other military families support me and my family.
+sm38 : Sometimes I feel that my teachers do not appreciate the sacrifices my fami
+sm39 : I worry about a family member who is serving in the military outside the U
+v1 : Been in a physical fight? - Past 12 months, how many times have you...
+v2 : Been in a physical fight between groups of kids? - Past 12 months, how many
+v3 : Used any weapon to threaten or bully someone? - Past 12 months, how many tim
+v4 : Been hit, slapped, or physically hurt on purpose by your boyfriend or girlfr
+v5 : How safe do you feel in the neighborhood where you live?
+v6 : Past 30 days, on how many days did you not go to school because you felt uns
+v7 : A gun? - Past 30 days, on how many days did you carry...
+v8 : Any other weapon? - Past 30 days, on how many days did you carry...
+v9 : Any weapon on school property? - Past 30 days, on how many days did you carr
+v10 : Past 12 months, did you ever seriously consider attempting suicide?
+v11 : Past 12 months, did you make a plan about how you would attempt suicide?
+v12 : Past 12 months, how many times did you actually attempt suicide?
+v13 : If you attempted suicide during the past 12 months, did any attempt result
+v14_v10 : Have you ever been forced to have sexual intercourse when you did not w
+bhc1 : Where do you usually go for help when you are sick, need medical care, or
+bhc2 : At school, where do you usually go for help when you are sick, need medica
+bhc3 : When did you last visit a dentist to get your teeth checked or cleaned?
+bhc4 : Medical care when you were sick or hurt or needed a checkup - Past year, h
+bhc5 : Counseling to help you deal with problems like stress, feeling sad, family
+bhc6 : Dental care when you had a problem with your teeth or mouth? - Past year,
+bhc7 : Past 30 days, missed an entire day of school because of asthma or other pr
+bhc8 : Past 30 days, missed an entire day of school because of tooth pain or othe
+bhc9 : Past 30 days, missed an entire day of school because of a negative school
+bhc10 : Past 7 days, how many days did you exercise or do physical activity for a
+bhc11 : This school has clean and drinkable water.
+bhc12 : This school encourages students to feel responsible for how they act.
+bhc13 : This school encourages students to understand how others think and feel.
+bhc14 : Students are taught that they can control their own behavior.
+bhc15 : This school helps students resolve conflicts with one another.
+bhc16 : This school encourages students to care about how others feel.
+bhc17 : The rules in this school are too strict.
+bhc18 : It is easy for students to get kicked out of class or get suspended.
+bhc19 : It is easy for students to get kicked out of class (in-person or remote)
+bhc20 : Students get in trouble for breaking small rules.
+bhc21 : How safe do you feel in the neighborhood where you live?
+bhc22 : How safe do you feel in your neighborhood parks and playgrounds?
+bhc23 : Past 12 months, how many times in your neighborhood have you seen someone
+bhc24 : Which of the following are major problems in your neighborhood? (Mark all
+bhc24a : Bullying - Major problems in your neighborhood...
+bhc24b : Crime - Major problems in your neighborhood...
+bhc24c : Empty or abandoned buildings - Major problems in your neighborhood...
+bhc24d : Fights - Major problems in your neighborhood...
+bhc24e : Gangs - Major problems in your neighborhood...
+bhc24f : Graffiti - Major problems in your neighborhood...
+bhc24g : Availability of alcohol for youth - Major problems in your neighborhood.
+bhc24h : People selling drugs - Major problems in your neighborhood...
+bhc24i : Police treating people unfairly - Major problems in your neighborhood...
+bhc24j : Lack of access to parks and recreation - Major problems in your neighbor
+bhc24k : Lack of affordable places to live - Major problems in your neighborhood.
+bhc24l : Poor living conditions - Major problems in your neighborhood...
+bhc24m : None of the above - Major problems in your neighborhood...
+bhc25 : Who really cares about me. - Outside of my home and school, there is an a
+bhc26 : Who tells me when I do a good job. - Outside of my home and school, there
+bhc27 : Who notices when I am upset about something. - Outside of my home and sch
+bhc28 : Who believes I will be a success. - Outside of my home and school, there
+bhc29 : Who always wants me to do my best. - Outside of my home and school, there
+bhc30 : Whom I trust. - Outside of my home and school, there is an adult...
+bhc31 : I feel close to people in my community/neighborhood.
+bhc32 : I am happy to live in my community/neighborhood.
+bhc33 : I feel like I am a part of my community/neighborhood.
+bhc34 : I feel connected to my community/neighborhood.
+bhc35 : I feel safe in my community/neighborhood.
+bhc36 : I have spent time participating in community service or a volunteer activ
+bhc37 : I have worked with other people to help my community.
+bhc38 : I have participated in groups or organizational activities, like clubs, s
+bhc39 : I have participated in community efforts to create positive change.
+bhc40 : I have contributed to discussions about community activities or issues.
+bhc41 : How frequently would you say you get personally involved in efforts to tr
+bhc42 : Please select the items that you have done in your community in the past
+bhc42a : Wrote or made a presentation about a community issue - Past 12 months, i
+bhc42b : Planned or participated in a meeting or event (like a march or rally) di
+bhc42c : Collected signatures on a petition or asked people about their opinions
+bhc42d : Talked to people about voting - Past 12 months, in your community...
+bhc42e : Met personally with a community official or staff member - Past 12 month
+bhc42f : Sent an email, letter, or other communication to a public figure or orga
+bhc42g : Posted your views on a blog, Facebook, Instagram, Twitter, other social
+bhc42h : Volunteered time for an organization active in community change - Past 1
+bhc42i : Changed your online profile picture to demonstrate solidarity with a pol
+bhc42j : Attended a meeting of a government or public agency, such as a city coun
+bhc42k : None of the above - Past 12 months, in your community...
+bhc43 : I trust the police. - When thinking about police officers in your neighbo
+bhc44 : I respect the police. - When thinking about police officers in your neigh
+bhc45 : The police make me feel safer. - When thinking about police officers in y
+bhc46 : The police treat all people in the community fairly. - When thinking abou
+bhc47 : The police are respectful of all people in the community. - When thinking
+bhc48 : The police are helping to reduce crime and improve safety. - When thinkin
+bhc49 : Police officers treat people in my community with respect regardless of r
+bhc50 : Is there a police officer or school resource/safety officer who comes to
+bhc51 : I like having an officer at school. - When thinking about the law enforce
+bhc52 : I feel safer with the officer at school. - When thinking about the law en
+bhc53 : The officer is helpful to students needing help. - When thinking about th
+bhc54 : The officer has a good relationship with students. - When thinking about
+bhc55 : The officer treats all students fairly. - When thinking about the law enf
+bhc56 : The officer treats all students with respect regardless of race, ethnicit
+bhc57 : The officer does a good job stopping violence at school. - When thinking
+bhc58 : I respect the officer in my school. - When thinking about the law enforce
+bhc59 : I feel comfortable with the officer in my school. - When thinking about t
+sola1 : Alcohol from a store? - How difficult would it be for students in your gr
+sola2 : An adult to buy alcohol for you? - How difficult would it be for students
+sola3 : Alcohol from older friends or siblings? - How difficult would it be for s
+sola4 : Alcohol at a party or gathering? - How difficult would it be for students
+sola5 : Do the parents of friends your age allow people your age to drink alcohol
+sola6 : Have you attended parties or gatherings in someone else's home where an a
+sola7 : How difficult would it be for students in your grade to get alcohol from
+sola8 : Has a parent or another adult in your home ever given you an alcoholic dr
+sola9 : At school? - How difficult would it be for students in your grade to get
+sola10 : From older friends or siblings? - How difficult would it be for students
+sola11 : At a party or gathering? - How difficult would it be for students in you
+sola12 : Do the parents of friends your age allow people your age to use marijuan
+sola13 : Has a parent or another adult in your home ever given you marijuana at h
+sola14 : From home? - How difficult would it be for students in your grade to get
+sola15 : From a medical marijuana dispensary? - How difficult would it be for stu
+sola16 : How difficult would it be for students in your grade to get prescription
+sola17 : Have you attended parties or gatherings where people your age were using
+sola18 : How difficult would it be for students in your grade to get vape product
+sola19 : How much do you think people risk harming themselves physically or in ot
+sola20 : Have you ever inhaled marijuana, hash or cannabis oil using a vape produ
+sola21 : Have you participated in any of the extracurricular/social clubs listed
+sola21a : Associated Student Body (ASB)/Leadership - Have you participated in any
+sola21b : Audio Visual Club - Have you participated in any of the extracurricular
+sola21c : AVID - Have you participated in any of the extracurricular/social clubs
+sola21d : College and Career - Have you participated in any of the extracurricula
+sola21e : A Cultural Club - Have you participated in any of the extracurricular/s
+sola21f : Drama - Have you participated in any of the extracurricular/social club
+sola21g : National Honor Society/National Junior Honor Society - Have you partici
+sola21h : ROTC - Have you participated in any of the extracurricular/social clubs
+sola21i : Faith-based clubs - Have you participated in any of the extracurricular
+sola21j : Girl or boy empowerment/mentoring club - Have you participated in any o
+sola21k : Other extracurricular/social clubs - Have you participated in any of th
+sola21l : None of the above - Have you participated in any of the extracurricular
+sola22 : Have you participated in any of the community/advocacy clubs listed belo
+sola22a : Friday Night Live (FNL)/Club Live - Have you participated in any of the
+sola22b : Future Farmers of America (FFA)/4-H - Have you participated in any of t
+sola22c : Gay Straight Alliance (GSA) - Have you participated in any of the commu
+sola22d : Key Club - Have you participated in any of the community/advocacy clubs
+sola22e : Youth Coalition - Have you participated in any of the community/advocac
+sola22f : Link Crew - Have you participated in any of the community/advocacy club
+sola22g : Rotary/Interact - Have you participated in any of the community/advocac
+sola22h : Soroptimist - Have you participated in any of the community/advocacy cl
+sola22i : Youth advisory board - Have you participated in any of the community/ad
+sola22j : Police Activities League (PAL) - Have you participated in any of the co
+sola22k : Other community/advocacy clubs - Have you participated in any of the co
+sola22l : None of the above - Have you participated in any of the community/advoc
+sola23 : Have you participated in any of the academic teams listed below in the l
+sola23a : Academic Decathlon - Have you participated in any of the academic teams
+sola23b : Speech and Debate - Have you participated in any of the academic teams
+sola23c : Glee - Have you participated in any of the academic teams listed below
+sola23d : Mock trial - Have you participated in any of the academic teams listed
+sola23e : STEM - Have you participated in any of the academic teams listed below
+sola23f : Robotics - Have you participated in any of the academic teams listed be
+sola23g : Science bowl - Have you participated in any of the academic teams liste
+sola23h : Marching Band - Have you participated in any of the academic teams list
+sola23i : Other academic teams - Have you participated in any of the academic tea
+sola23j : None of the above - Have you participated in any of the academic teams
+sola24 : Have you participated in any of the athletic teams listed below in the l
+sola24a : Basketball - Have you participated in any of the athletic teams listed
+sola24b : Football - Have you participated in any of the athletic teams listed be
+sola24c : Baseball/softball - Have you participated in any of the athletic teams
+sola24d : Soccer - Have you participated in any of the athletic teams listed belo
+sola24e : Track and field - Have you participated in any of the athletic teams li
+sola24f : Volleyball - Have you participated in any of the athletic teams listed
+sola24g : Water polo - Have you participated in any of the athletic teams listed
+sola24h : Cheerleading - Have you participated in any of the athletic teams liste
+sola24i : Golf - Have you participated in any of the athletic teams listed below
+sola24j : Badminton - Have you participated in any of the athletic teams listed b
+sola24k : Tennis - Have you participated in any of the athletic teams listed belo
+sola24l : Other athletic teams - Have you participated in any of the athletic tea
+sola24m : None of the above - Have you participated in any of the athletic teams
+formtype : Form type
+engprof_noneng : English proficiency scale among students speaking a language other than English
+engprofc_noneng : English proficiency status among students speaking a language other than English
+scare_true : School caring relationship - % 'Pretty much true' or 'Very much true'
+shigh_true : School high expectations - % 'Pretty much true' or 'Very much true'
+smean_true : School meaningful participation - % reporting  'Very much true'
+sall_true : Overall school environment - % 'Pretty much true' or 'Very much true'
+connect_agree : School connectedness - % 'Agree' or 'Strongly agree'
+acadmotiv_agree : Academic motivation - % 'Agree' or 'Strongly agree'
+parentinvol_agree : Promotion of parent involvement - % 'Agree' or 'Strongly agree'
+victimiz_any : School violence victimization - average reporting '1 or more times'
+perpet_any : School violence perpetration - average reporting '1 or more times'
+optimism_true : Optimism - % 'Pretty much true' or 'Very much true'
+distress_true : Social Emotional Distress - % 'Pretty much true' or 'Very much true'
+satisfaction_sat : Life Satisfaction - % 'Satisfied' or 'Very satisfied'
+hcare_true : Caring relationships - adults in home - % 'Pretty much true' or 'Very much true'
+hhigh_true : High expectations - adults in home - % 'Pretty much true' or 'Very much true'
+hmean_true : Meaningful participation - adults in home - % 'Pretty much true' or 'Very much t
+pcare_true : Caring relationships - peers - % 'Pretty much true' or 'Very much true'
+phigh_true : High expectations - peers - % 'Pretty much true' or 'Very much true'
+hall_true : Home Environment - % 'Pretty much true' or 'Very much true'
+pall_true : Peer Environment - % 'Pretty much true' or 'Very much true'
+collaboration_true : Collaboration - % 'Pretty much true' or 'Very much true'
+coop_true : Cooperation and communication - % 'Pretty much true' or 'Very much true'
+efficacy_true : Self-efficacy - % 'Pretty much true' or 'Very much true'
+empathy_true : Empathy - % 'Pretty much true' or 'Very much true'
+probsolve_true : Problem solving - % 'Pretty much true' or 'Very much true'
+aware_true : Self awareness - % 'Pretty much true' or 'Very much true'
+goals_true : Goals and aspirations - % 'Pretty much true' or 'Very much true'
+edugoals_true : Educational goals - % 'Pretty much true' or 'Very much true'
+internal_true : Internal assets - % 'Pretty much true' or 'Very much true'
+ccare_true : Caring relationships - adults in community - % 'Pretty much true' or 'Very much
+chigh_true : High expectations - adults in community - % 'Pretty much true' or 'Very much tru
+cmean_true : Meaningful participation - adults in community - % 'Pretty much true' or 'Very m
+call_true : Community Environment - % 'Pretty much true' or 'Very much true'
+external_true : High Total Environmental Assets - school, community, peer and home - % 'Very muc
+care_true : Total caring relationships - % 'Pretty much true' or 'Very much true'
+high_true : Total high expectations - % 'Pretty much true' or 'Very much true'
+meanpart_true : Total meaningful participation - % 'Pretty much true' or 'Very much true'
+selefficacy_true : Self-efficacy - % 'Pretty much true' or 'Very much true' (SEHM)
+selaware_true : Self-awareness - % 'Pretty much true' or 'Very much true' (SEHM)
+selpersist_true : Persistence - % 'Pretty much true' or 'Very much true' (SEHM)
+beliefself_true : Belief in self - % 'Pretty much true' or 'Very much true' (SEHM)
+selschlsuprt_true : School supports - % 'Pretty much true' or 'Very much true' (SEHM)
+selfamconc_true : Family connectedness - % 'Pretty much true' or 'Very much true' (SEHM)
+selpsuprt_true : Peer supports - % 'Pretty much true' or 'Very much true' (SEHM)
+beliefothers_true : Belief in others - % 'Pretty much true' or 'Very much true' (SEHM)
+selemotreg_true : Emotional regulation - % 'Pretty much true' or 'Very much true' (SEHM)
+selemphathy_true : Empathy - % 'Pretty much true' or 'Very much true' (SEHM)
+selcontrol_true : Behavioral self-control - % 'Pretty much true' or 'Very much true' (SEHM)
+emotcompet_true : Emotional competence - % 'Pretty much true' or 'Very much true' (SEHM)
+seloptimism_true : Optimism - % 'Pretty much true' or 'Very much true' (SEHM)
+selgratitude_true : Gratitude - % 'Pretty much true' or 'Very much true' (SEHM)
+selzest_true : Zest - % 'Pretty much true' or 'Very much true' (SEHM)
+selengagliv_true : Engaged living - % 'Pretty much true' or 'Very much true' (SEHM)
+selcovitality_true : Covitality - % 'Pretty much true' or 'Very much true' (SEHM)
+selmindset_true : Growth mindset - % 'Pretty much true' or 'Very much true' (SEHM)
+selgoals_true : Goals - % 'Pretty much true' or 'Very much true' (SEHM)
+selcollab_true : Collaboration - % 'Pretty much true' or 'Very much true' (SEHM)
+selpsolve_true : Problem solving - % 'Pretty much true' or 'Very much true' (SEHM)
+sclearneng_agree : Learning engagement climate - % 'Agree' or 'Strongly agree' (SCM)
+scsprtlearn_agree : Student learning environment - % 'Agree' or 'Strongly agree' (SCM)
+screspect_agree : Fairness - % 'Agree' or 'Strongly agree' (SCM)
+scclarity_agree : Clarity of rules - % 'Agree' or 'Strongly agree' (SCM)
+scharsh_agree : Disciplinary harshness - % 'Agree' or 'Strongly agree' (SCM)
+scpeerrel_agree : Student peer relationships - % 'Agree' or 'Strongly agree' (SCM)
+scsprtsel_agree : Supports for social emotional learning - % 'Agree' or 'Strongly agree' (SCM)
+scantibully_agree : Antibullying climate - % 'Agree' or 'Strongly agree' (SCM)
+scconflict_agree : Racial/ethnic conflict - % 'Agree' or 'Strongly agree' (SCM)
+screspdif_agree : Respect for diversity - % 'Agree' or 'Strongly agree' (SCM)
+sclunch_agree : Time for lunch - % 'Agree' or 'Strongly agree' (SCM)
+scfacility_agree : Quality of physical environment - % 'Agree' or 'Strongly agree' (SCM)
+bhcccare_true : Caring relationships - adults in community - % 'Pretty much true' or 'Very much
+bhcchigh_true : High expectations - adults in community - % 'Pretty much true' or 'Very much tru
+bhccmean_true : Meaningful participation - adults in community - % 'Pretty much true' or 'Very m
+bhccall_true : Community environment - % 'Pretty much true' or 'Very much true' (BHC)
+bhcconnect_agree : School connectedness - % 'Agree' or 'Stronly agree' (BHC)
+bhcsprtsel_agree : Supports for social and emotional learning - % 'Agree' or 'Stronly agree' (BHC)
+bhcharsh_agree : Disciplinary harshness - % 'Agree' or 'Stronly agree' (BHC)
+bhccompolice_true : Perceptions of Community Police - % 'Pretty much true' or 'Very much true'  (BHC
+bhcschlpolice_true : Perceptions of School Police - % 'Pretty much true' or 'Very much true'  (BHC)
+bhmhomesuprt_true : Home Adult Co-Regulation Supports - % 'Pretty much true' or 'Very much true' (BH
+bhmpeersuprt_true : Peer Co-Regulation Supports - % 'Pretty much true' or 'Very much true' (BHM)
+bhmschlsuprt_true : School Co-Regulation Supports - % 'Pretty much true' or 'Very much true' (BHM)
+bhmemotsafe_true : Emotional Safety at School - % 'Pretty much true' or 'Very much true' (BHM)
+bhmemotreg_top2 : Emotion regulation - % reporting the top two response categories (BHM)
+bhhelcond_alot : Stress associated health symptoms - % 'A lot' or 'A whole lot' (BHM)
+bhmresptrauma_2plus : Responses to Trauma Symptoms - % '2-3 times a week' or 'Almost every day' (BHM)
+bhmlonely_smtmoften : Loneliness - % 'Sometimes' or 'Often' (BHM)
+module_bhm : (unlabeled)
+module_aod : Data on any items in AOD module
+module_bhmformb : Data on any items in Behavioral Health Module (Form B)
+module_clim : Data on any items in School Climate Module
+module_ctag : Data on any items in CTAG Module
+module_cmtyhlth : Data on any items in Community Health Module (previously BHC)
+module_commschl : Data on any items in Community Schools Module
+module_dfc : Data on any items in DFC Module
+module_gender : Data on any items in Gender/Sex-Based Harassment Module
+module_pe : Data on any items in Physical Health Module
+module_resil : Data on any items in Resilience Module
+module_safe : Data on any items in Safety and Violence Module
+module_sexu : Data on any items in Sexual Behavior Module
+module_tobac : Data on any items in Tobacco Module
+module_learncom : Data on any items in Learning Communities School Supports Module
+a95_a90a : Past 30 days on school property, vaped tobacco or nicotine? - Current
+a95_a90b : Past 30 days on school property, vaped marijuana or THC? - Current vap
+a95_a90c : Past 30 days on school property, vaped other product? - Current vape u
+cswi_raw : California Student Wellness Index - raw score
+cswi_scale : California Student Wellness Index - scale score
+cswi_std : California Student Wellness Index - standardized
+p1 : Which of the following best describes your child's school schedule during th
+p2 : I am a...
+p3 : Is your child in any of these programs? (Mark all that apply)
+p3a : Special Education Program or has had an Individual Education Plan (IEP) - I
+p3b : English Language Development (for children learning English) - Is your chil
+p3c : Gifted and Talented Education (GATE) or takes Honors/Advanced Placement cla
+p3d : Not applicable, not sure, or decline to answer - Is your child in any of th
+p4 : What is your race or ethnicity?
+p5 : In what grade is your child?
+p6 : Does one or more of your children participate in this school's afterschool p
+p7 : This school promotes academic success for all students.
+p8 : This school treats all students with respect.
+p9 : This school gives all students opportunities to 'make a difference' by helpi
+p10 : This school keeps me well-informed about school activities.
+p11 : This school provides quality counseling or other ways to help students with
+p12 : This school is a supportive and inviting place for students to learn.
+p13 : This school communicates the importance of respecting different cultural be
+p14 : This school provides instructional materials that reflect my child's cultur
+p15 : This school enforces school rules equally for my child and all students.
+p16 : This school has quality programs for my child's talents, gifts, or special
+p17 : This school is a safe place for my child.
+p18 : This school promptly responds to my phone calls, messages, or e-mails.
+p19 : This school encourages me to be an active partner with the school in educat
+p20 : This school actively seeks the input of parents before making important dec
+p21 : This school has clean and well-maintained facilities and properties.
+p22 : This school provides high quality instruction to my child.
+p23 : This school motivates students to learn.
+p24 : This school has teachers who go out of their way to help students.
+p25 : This school has adults who really care about students.
+p26 : This school has high expectations for all students.
+p27 : This school encourages students to care about how others feel.
+p28 : Does this school ban tobacco use and vaping on school property and at schoo
+p29 : Teachers communicate with parents about what students are expected to learn
+p30 : Parents feel welcome to participate at this school.
+p31 : School staff treat parents with respect.
+p32 : School staff take parent concerns seriously.
+p33 : Student tobacco use? - How much of a problem at this school is...
+p34 : Student vaping or e-cigarette use? - How much of a problem at this school i
+p35 : Student alcohol and drug use? - How much of a problem at this school is...
+p36 : Harassment or bullying of students? - How much of a problem at this school
+p37 : Physical fighting between students? - How much of a problem at this school
+p38 : Racial/ethnic conflict among students? - How much of a problem at this scho
+p39 : Students not respecting staff? - How much of a problem at this school is...
+p40 : Gang-related activity? - How much of a problem at this school is...
+p41 : Weapons possession? - How much of a problem at this school is...
+p42 : Vandalism (including graffiti)? - How much of a problem at this school is..
+p43 : Attended a school or class event, such as a play, dance, sports event, or s
+p44 : Served as a volunteer in this child's classroom or elsewhere in the school
+p45 : Attended a general school meeting, for example, an open house, or a back-to
+p46 : Participated in a meeting of the parent-teacher organization or association
+p47 : Participated in a regularly scheduled parent-teacher conference with the ch
+p48 : Participated in fundraising for the school - Since the beginning of this sc
+p49 : Served on a school committee - Since the beginning of this school year, has
+p50 : Met with a school counselor in person or remotely - Since the beginning of
+p51 : Letting you know how your child is doing in school between report cards - H
+p52 : Providing information about how to help your child with homework [ELEMENTAR
+p53 : Providing information about why your child is placed in particular groups o
+p54 : Providing information on your expected role at your child's school - How we
+p55 : Providing information on how to help your child plan for college or vocatio
+p56 : Last week, how many weekdays did your child participate in school from home
+p57 : My child's teachers are responsive to my child's social and emotional needs
+p58 : Support staff like counselors, psychologists, and wellness staff are availa
+p59 : My child is receiving adequate instruction from teachers to support assigne
+p60 : My child has opportunities to connect and interact with classmates during r
+p61 : My child is motivated to complete the schoolwork she/he is assigned.
+p62 : My child feels hopeful about the future.
+p63 : Our school provides parents with advice and resources to support my child's
+p64 : Our school/district has done a good job keeping me informed about remote le
+p65 : How successful has remote or distance learning been for you and your child
+pm1 : Are you in the military? (Please mark all that apply.)
+pm1a : On active duty - Are you in the military?
+pm1b : Reserve - Are you in the military?
+pm1c : National Guard - Are you in the military?
+pm1d : Other - Are you in the military?
+pm1e : No - Are you in the military?
+pm2 : If you are in the military... For how many years?
+pm3 : If you are in the military... What rank?
+pm4 : If you are in the military... How many times have you been deployed?
+pm5 : Is your spouse in the military? (Please mark all that apply.)
+pm5a : No - Is your spouse in the military?
+pm5b : On active duty - Is your spouse in the military?
+pm5c : Reserve - Is your spouse in the military?
+pm5d : National Guard - Is your spouse in the military?
+pm5e : Other - Is your spouse in the military?
+pm6 : If your spouse is in the military... For how many years?
+pm7 : If your spouse is in the military... What rank?
+pm8 : If your spouse is in the military... How many times has your spouse been de
+pm9 : Did you select the school that your child attends?
+pm10 : Please select why you picked your child's school and not other schools in
+pm10a : The school is on base and I live on base - Please select why you picked y
+pm10b : The school is near military housing off base - Please select why you pick
+pm10c : Did not have time to select another school due to logistics and timing of
+pm10d : Did not have enough information about other schools to chose - Please sel
+pm10e : This school is near affordable housing - Please select why you picked you
+pm10f : Other military families recommended this school or have their children at
+pm10g : Other - Please select why you picked your child's school and not other sc
+pm11 : Did your child attend preschool?
+pm12 : Did your child receive homeschooling?
+pm13 : Academic reputation - How important are these factors for you when thinkin
+pm14 : Convenience (e.g., close to home and/or work) - How important are these fa
+pm15 : School's attitudes toward military students and families - How important a
+pm16 : Additional educational supports for military students - How important are
+pm17 : Housing costs in the district - How important are these factors for you wh
+pm18 : Presence of other military families - How important are these factors for
+pm19 : Special programs or focus of the school (magnet) - How important are these
+pm20 : School safety - How important are these factors for you when thinking of y
+pm21 : Additional tutoring for your child - How much of a need do you think there
+pm22 : After school activities for your child - How much of a need do you think t
+pm23 : Summer camp for your child - How much of a need do you think there is for
+pm24 : Scholarships and grants to help participate in after school activities - H
+pm25 : Emotional supports for your child to help deal with deployments, transitio
+pm26 : Parenting supports to help you deal with the effects of deployments, trans
+pm27 : Support to help military parents be involved with the school - How much of
+pm28 : Supports to help military parents communicate with other military parents
+pm29 : Information on educational resources for military families - How much of a
+pmscreen : Are you or your spouse in the military?
+pm30 : Do you live...
+pm31 : Do you have a family member (spouse, child, brother, sister, parent) who i
+pm32 : If you have a family member who is currently serving or deployed outside o
+pm32a : Outside the US - If 'Yes,' where?
+pm32b : Other states in the US - If 'Yes,' where?
+pm32c : Don't know - If 'Yes,' where?
+pm33 : Do you have a family member (spouse, child, brother, sister, parent) who s
+pm34 : If you have a family member who served or was deployed outside the State o
+pm34a : Outside the US - If 'Yes,' where?
+pm34b : Other states in the US - If 'Yes,' where?
+pm34c : Don't know - If 'Yes,' where?
+pm35 : In the last five years, how many times did your family move?
+pm36 : The respect school staff show to military families. - As a military parent
+pm37 : The educational supports the military has provided your children's school.
+pm38 : The sense of connection you feel to other parents in this school. - As a m
+pm39 : The understanding teachers show you as a military parent. - As a military
+pm40 : The responsiveness of the school administration to your concerns as a mili
+pm41 : How the transition to this school was handled by the school or district. -
+pm42 : How teachers treat your child in this school. - As a military parent, how
+pm43 : The general quality of education your child is receiving in this school. -
+pmilitfamily : Military family connected (respondent or spouse)
+schltype : School type
+stulearnenv_sagree : Student learning environment - % ''Strongly Agree'
+promprntinv_sagree : Promotion of parental involvement - % ''Strongly Agree'
+pcomm_sagree : Communication with parents about school - % ''Strongly Agree'
+pinvolve : Parent involvement in school
+pinvolve_inschl : Parent involvement in school - % ''Yes'
+substance : ubstance use problems
+substance_prob : Substance use problems - % any problems
+sdisorder : School Disorder
+sdisorder_prob : School Disorder - % any problems
+gsserved : Grade span served (from CBEDS)
+language : UserLanguage
+t1 : What is your role(s) at this school? (Mark All That Apply.)
+t1a : Teacher in grade 4 or below - What is your role(s) at this school? (Mark Al
+t1b : Teacher in grade 5 or above - What is your role(s) at this school? (Mark Al
+t1c : Special education teacher - What is your role(s) at this school? (Mark All
+t1d : Administrator - What is your role(s) at this school? (Mark All That Apply.)
+t1e : Prevention staff, nurse, or health aide - What is your role(s) at this scho
+t1f : Counselor, psychologist - What is your role(s) at this school? (Mark All Th
+t1g : Police, resource officer, or safety personnel - What is your role(s) at thi
+t1h : Paraprofessional, teacher assistant, or instructional aide - What is your r
+t1i : Other certificated staff (e.g., librarian) - What is your role(s) at this s
+t1j : Other classified staff (e.g., janitor, secretarial or clerical, food servic
+t1k : Other service provider (e.g., speech, occupational, physical therapist) - W
+t2 : Which of the following best describes your students' school schedule during
+t3 : Which of the following best describes students' school schedule during the p
+t4 : In the past 30 days, how many weekdays in an average week did you work from
+t5 : Do you provide services to the following types of students? (Mark All That A
+t5a : Special education - Do you provide services to the following types of stude
+t5b : English language learners - Do you provide services to the following types
+t5c : None of the above - Do you provide services to the following types of stude
+t6 : How many years have you worked, in any position, at this school?
+t7 : How many years have you worked at any school in your current position (e.g.,
+t8 : What is your race or ethnicity? (Mark All That Apply.)
+t8a : American Indian or Alaska Native - What is your race or ethnicity? (Mark Al
+t8b : Asian or Asian American - What is your race or ethnicity? (Mark All That Ap
+t8c : Black or African American - What is your race or ethnicity? (Mark All That
+t8d : Filipino - What is your race or ethnicity? (Mark All That Apply.)
+t8e : Hispanic or Latinx - What is your race or ethnicity? (Mark All That Apply.)
+t8f : Native Hawaiian or Pacific Islander - What is your race or ethnicity? (Mark
+t8g : White - What is your race or ethnicity? (Mark All That Apply.)
+t8h : Something else - What is your race or ethnicity? (Mark All That Apply.)
+t9 : This school is a supportive and inviting place for students to learn.
+t10 : This school promotes academic success for all students.
+t11 : This school emphasizes helping students academically when they need it.
+t12 : This school provides adequate counseling and support services for students.
+t13 : This school emphasizes teaching lessons in ways relevant to students.
+t14 : This school is a supportive and inviting place for staff to work.
+t15 : This school promotes trust and collegiality among staff.
+t16 : This school encourages opportunities for students to decide things like cla
+t17 : This school gives all students equal opportunity to participate in classroo
+t18 : This school gives all students equal opportunity to participate in numerous
+t19 : This school gives students opportunities to 'make a difference' by helping
+t20 : This school emphasizes using instructional materials that reflect the cultu
+t21 : This school has staff examine their own cultural biases through professiona
+t22 : This school considers closing the racial/ethnic achievement gap a high prio
+t23 : This school has high expectations for all students, regardless of their rac
+t24 : This school fosters an appreciation of student diversity and respect for ea
+t25 : This school handles discipline problems fairly.
+t26 : This school is a safe place for students.
+t27 : This school is a safe place for staff.
+t28 : This school is welcoming to and facilitates parent involvement.
+t29 : This school has clean and well-maintained facilities and property.
+t30 : This school has kept staff well-informed about COVID-related safety measure
+t31 : This school has implemented good COVID-related safety measures and protocol
+t32 : This school has implemented good COVID-related safety measures and protocol
+t33 : Really care about every student. - Adults who work at this school...
+t34 : Acknowledge and pay attention to students. - Adults who work at this school
+t35 : Want every student to do their best. - Adults who work at this school...
+t36 : Listen to what students have to say. - Adults who work at this school...
+t37 : Believe that every student can be a success. - Adults who work at this scho
+t38 : Treat all students fairly. - Adults who work at this school...
+t39 : Are collaborating regularly. - Adults who work at this school...
+t40 : Have close professional relationships with one another. - Adults who work a
+t41 : Support and treat each other with respect. - Adults who work at this school
+t42 : Feel a responsibility to improve this school. - Adults who work at this sch
+t43 : This school promotes personnel participation in decision-making that affect
+t44 : This school motivates students to learn.
+t45 : This school provides the supports needed for teaching culturally and lingui
+t46 : This school encourages parents to be active partners in educating their chi
+t47 : This school uses objective data such as surveys, truancy counts, and test s
+t48 : Teachers make it clear to students that bullying is not tolerated.
+t49 : If a student was bullied, he or she would tell one of the teachers or staff
+t50 : Students tell teachers when other students are being bullied.
+t51 : If a student tells a teacher that someone is bullying her or him, the teach
+t52 : Students try to stop bullying when they see it happening.
+t53 : Students respect each other's differences (e.g., gender, race, culture, sex
+t54 : Adults from this school respect differences in students (e.g., gender, race
+t55 : Teachers show that they think it is important for students of different rac
+t56 : Students are healthy and physically fit.
+t57 : Students arrive at school alert and rested.
+t58 : Students start school alert and rested.
+t59 : Students are motivated to learn.
+t60 : Students enjoy spending time together during school activities.
+t61 : Students enjoy interacting with each other during class activities.
+t62 : Students care about one another.
+t63 : Students treat each other with respect.
+t64 : Students get along well with one another.
+t65 : This school encourages students to feel responsible for how they act.
+t66 : Students are motived to complete their schoolwork.
+t67 : Students feel hopeful about the future.
+t68 : This school encourages students to understand how others think and feel.
+t69 : Students are taught that they can control their own behavior.
+t70 : This school helps students resolve conflicts with one another.
+t71 : This school encourages students to care about how others feel.
+t72 : The school rules are fair.
+t73 : Students in this school are well-behaved.
+t74 : The rules at this school are too strict.
+t75 : It is easy for students to get kicked out of class or get suspended.
+t76 : Students get in trouble for breaking small rules.
+t77 : Teachers are very strict here.
+t78 : This school clearly informs students what will happen if they break school
+t79 : Students know what the rules are.
+t80 : Teachers at this school communicate with parents about what their children
+t81 : Parents feel welcome to participate at this school.
+t82 : School staff take parents' concerns seriously.
+t83 : Student alcohol and drug use? - How much of a problem is for students enrol
+t84 : Student tobacco use? - How much of a problem is for students enrolled in th
+t85 : Student vaping or e-cigarette use? - How much of a problem is for students
+t86 : Harassment or bullying among students? - How much of a problem is for stude
+t87 : Physical fighting between students? - How much of a problem is for students
+t88 : Disruptive student behavior? - How much of a problem is for students enroll
+t89 : Racial/ethnic conflict among students? - How much of a problem is for stude
+t90 : Student depression or other mental health problems? - How much of a problem
+t91 : Lack of respect of staff by students? - How much of a problem is for studen
+t92 : Cutting classes or being truant? - How much of a problem is for students en
+t93 : Gang-related activity? - How much of a problem is for students enrolled in
+t94 : Weapons possession? - How much of a problem is for students enrolled in thi
+t95 : Vandalism (including graffiti)? - How much of a problem is for students enr
+t96 : Theft? - How much of a problem is for students enrolled in this school...
+t97 : Positive behavioral support and classroom management - Need more profession
+t98 : Working with diverse racial, ethnic, or cultural groups - Need more profess
+t99 : Supporting students exposed to trauma or stressful life events (e.g., traum
+t100 : Meeting the social, emotional, and developmental needs of youth (e.g., res
+t101 : COVID-related safety measures and protocols to keep staff and students hea
+t102 : Motivating students through remote learning - Need more professional devel
+t103 : Creating a positive school climate - Need more professional development su
+t104 : Does your school ban tobacco use and vaping on school property and at scho
+t105 : I can provide effective instruction. - Your experiences with your school's
+t106 : I have had sufficient training and/or experience using distance learning t
+t107 : Teachers from this school are providing effective instruction. - Your expe
+t108 : Teachers from this school are motivating students. - Your experiences with
+t109 : Students who need the most academic support are receiving the support they
+t110 : Students are coping well with remote learning. - Your experiences with you
+t111 : Students are less engaged in remote classes than in in-person classes. - Y
+t112_screen : Do you have responsibilities for services or instruction related to
+t113 : This school collaborates well with community organizations to help address
+t114 : This school has sufficient resources to create a safe campus.
+t115 : This school has sufficient resources to address substance use prevention n
+t116 : This school consistently enforces policies banning tobacco use/vaping on s
+t117 : This school punishes first-time violations of alcohol or other drug polici
+t118 : This school enforces zero tolerance policies.
+t119 : This school seeks to maintain a secure campus through such means as metal
+t120 : This school provides effective confidential support and referral services
+t121 : This school considers substance abuse prevention an important goal.
+t122 : This school provides adequate health services for students.
+t123 : This school emphasizes helping students with their social, emotional, and
+t124 : This school uses restorative practices to help resolve conflicts.
+t125 : This school implements trauma-informed practices.
+t126 : Supports that foster youth development, resilience, social-emotional learn
+t127 : Opportunities for physical education and activity?To what extent does this
+t128 : Alcohol or drug use prevention instruction?To what extent does this school
+t129 : Tobacco use/vaping prevention instruction?To what extent does this school
+t130 : Conflict resolution or behavior management instruction?To what extent does
+t131 : Harassment or bullying prevention?To what extent does this school provide
+t132 : Instructional help to build social-emotional competencies?To what extent d
+stfm1 : Do you have students in your school who have at least one parent or guard
+stfm2 : Do you teach or have contact with students from military families (milita
+stfm3 : How many military students feel supported by their peers?
+stfm4 : How many military students feel supported by their teachers?
+stfm5 : How many military students have additional educational needs?
+stfm6 : How many military students face financial difficulties?
+stfm7 : How many military students have additional emotional and psychological ne
+stfm8 : How many military students have additional strengths due to their family
+stfm9 : How many military students feel that others may not appreciate their fami
+stfm10 : How many military students feel that others may discriminate against the
+stfm11 : How many military students feel isolated in the school?
+stfm12 : How many military students are proud of their parents and families' cont
+stfm13 : This school provides a welcoming environment to military students and th
+stfm14 : This school has additional services for students whose parents are deplo
+stfm15 : This school has additional services for students who experience loss and
+stfm16 : This school makes additional efforts to help involve military parents.
+stfm17 : This school has visual displays (e.g., bulletin boards, pictures) ritual
+stfm18 : This school works with community organizations to help provide education
+stfm19 : This school works with community organizations to help provide after sch
+stfm20 : This school educates staff and students on the what life is like for mil
+stfm21 : This school assists military students in transitions between schools.
+stfm22 : This school works with military liaisons to take advantage of additional
+stfm23 : This school needs more support staff to work with military families and
+stfm24 : I need PD in order to understand military culture.
+stfm25 : I need PD in order to understand the effects of deployment cycles
+stfm26 : I need PD in order to learn how to work with military students who have
+stfm27 : I need PD in order to learn how to work with students who have a parent
+stfm28 : I need PD in order to learn how to address the needs and circumstances o
+stfm29 : I need PD in order to learn how to create a school climate that is welco
+stfm30 : I need PD in order to learn about community organizations that provide s
+stfm31 : I need PD in order to learn how to help parents deal with additional res
+stfm32 : I need PD in order to learn about the resources available to support mil
+sescreen : Do you have responsibilities for teaching or providing related service
+se1 : This school integrates special education into its daily operations.
+se2 : This school works to reduce interruptions to instruction for students with
+se3 : This school encourages teaming between general and special education person
+se4 : This school provides sufficient time to collaborate with colleagues regardi
+se5 : This school effectively schedules legally mandated special education activi
+se6 : This school provides a positive working environment for staff who serve stu
+se7 : This school provides effective supports for students needing alternative mo
+se8 : This school has a climate that encourages me to continue in my role of serv
+se9 : This school provides adequate access to technology for staff who serve stud
+se10 : This school has good communication with district personnel to support stud
+se11 : This school views service to students with IEPs as a shared responsibility
+se12 : This school has sufficient resources to support special education programs
+stip1 : I feel connected to other adults at my school.
+stip2 : I feel comfortable discussing feelings, worries, and frustrations with my
+stip3 : People at this school care about me as a person.
+stip4 : Staff at this school trust each other.
+stip5 : It is OK in this school to discuss feelings, worries, and frustrations wi
+stip6 : Students share their concerns with me.
+stip7 : Students express their feelings with me.
+stip8 : Students talk with me about their homes and families.
+stip9 : Students talk freely about their lives outside of school.
+stip10 : How much do your school leaders care about you as an individual?
+stip11 : When you face challenges at work, how supportive are your school leaders
+stip12 : How respectful are your school leaders to you?
+stip13 : When challenges arise in your personal life, how understanding are your
+stip14 : ARTIC item
+stip15 : ARTIC item
+stip16 : ARTIC item
+stip17 : ARTIC item
+stip18 : ARTIC item
+stip19 : ARTIC item
+stip20 : ARTIC item
+stip21 : ARTIC item
+stip22 : ARTIC item
+stip23 : ARTIC item
+stip24 : ARTIC item
+stip25 : ARTIC item
+stip26 : ARTIC item
+stip27 : How familiar are you with trauma-informed care or trauma-informed school
+stip28 : Have you had training in trauma-informed care or trauma-informed schools
+stip29 : Staff at this school understand Adverse Childhood Experiences (ACES), st
+stip30 : This school uses a trauma-engaged approach to discipline.
+stip31 : Strength-based language is used throughout this school community.
+stip32 : This school has developed a master list of trauma-engaged resources and
+stip33 : Staff in this school have knowledge of practices that help prevent and a
+stip34 : Staff in this school have the opportunity to use self-care techniques.
+stip35 : Students in this school have knowledge of self-care techniques.
+stip36 : Students in this school have the opportunity to use self-care techniques
+sw1 : Social, emotional, and mental health needs - How common are the following i
+sw2 : Exposure to trauma/violent events in the home or com - How common are the f
+sw3 : Stigmatization of students with mental health needs - How common are the fo
+sw4 : My school emphasizes helping students with their mental health needs.
+sw5 : My school collaborates well with community organizations to help address st
+sw6 : My school provides adequate counseling and support services for students wi
+sw7 : My school communicates to students that help is available for their mental
+sw8 : I receive support from my school to address students' mental health needs,
+sw9 : What barriers do students at your school face in accessing services and sup
+sw9a : They do not know where to go for help. - What barriers do students at your
+sw9b : They are afraid of what people might think if they seek help. - What barri
+sw9c : There are not enough services to meet students' needs. - What barriers do
+sw9d : They do not have insurance or another way to pay for it. - What barriers d
+sw9e : Their parents do not follow through. - What barriers do students at your s
+sw9f : Other - What barriers do students at your school face in accessing service
+sw10 : Does your school have a written policy about how to support students with
+sw11 : Develop caring relationships with students. - How confident you are that y
+sw12 : Create a classroom climate that fosters a sense of safety and belonging fo
+sw13 : Recognize a student who may be in emotional distress or at risk due to str
+sw14 : Refer a student in need to mental health supports or services. - How confi
+sw15 : Integrate self-care approaches and strategies into your life that will fos
+sw16 : Respond to a student who discloses sensitive information to you in relatio
+sw17 : My work makes me feel satisfied. - How often have you experienced the foll
+sw18 : I find it difficult to separate my personal life from my work life. - How
+sw19 : I think that I might have been affected by the traumatic or stressful life
+sw20 : I feel worn out because of my work. - How often have you experienced the f
+sw21 : I feel good about how I am able to support students with their overall wel
+sw22 : I feel overwhelmed because my workload seems endless. - How often have you
+sw23 : I believe I can make a difference through my work. - How often have you ex
+sw24 : I feel that I am successful in supporting my students who have experienced
+sw25 : Spent time listening to their issues - During the last month, how often di
+sw26 : Helped to calm them down - During the last month, how often did you do any
+sw27 : Talked to them about their issues - During the last month, how often did y
+sw28 : Gave them information to help them with their issues - During the last mon
+sw29 : School-based mental health professional, for example, school counselor, th
+sw30 : Community-based mental health services - During the last month, how often
+sw31 : Crisis hotline - During the last month, how often did you refer students t
+sw32 : Self-help strategies, for example, books, websites, yoga, meditation, etc.
+sw33 : What best describes the reason(s) why you did not refer youth to mental he
+sw33a : Does not apply; I made referrals. - If you did not make any referrals, wh
+sw33b : I have no direct contact with youth. - If you did not make any referrals,
+sw33c : I have contact with youth, but none needed mental health-related referral
+sw33d : No time to offer support - If you did not make any referrals, what best d
+sw33e : Not yet confident in my ability to make a referral - If you did not make
+sw33f : Don't know of places to refer youth - If you did not make any referrals,
+sw33g : Other - If you did not make any referrals, what best describes the reason
+workenv_sagree : Staff working environment - % 'Strongly agree'
+collegiality_sagree : Staff collegiality - % 'Strongly agree'
+equity_sagree : Instructional equity - % 'Strongly agree'
+respectdiv_sagree : Respect for diversity - % 'Strongly agree'
+smean_sagree : Opportunities for meaningful student participation - % 'Strongly agree'
+scare_sagree : Caring relationships/caring adults in school - % 'Strongly agree'
+shigh_sagree : High expectations-adults in school - % 'Strongly agree'
+parentinvol_sagree : Promotion of parent involvement - % 'Strongly agree'
+antibully_sagree : Anti-bullying climate - % 'Strongly agree'
+sreadiness_sagree : Student readiness to learn - % 'Strongly agree'
+peerrel_sagree : Student peer relationships - % 'Strongly agree'
+sesprt_sagree : Social emotional supports at school - % 'Strongly agree'
+fair_sagree : Fairness and rule clarity - % 'Strongly agree'
+harsh_agree : Disciplinary harshness - % 'Strongly agree' or 'agree'
+swefficacy : Staff efficacy for promoting student wellbeing
+swefficacy_vconf : Staff efficacy for promoting student wellbeing - % 'Very confident'
+swcompsat : Compassion satisfaction
+swcompsat_oft : Compassion satisfaction - % 'Often' or % 'Very often'
+swststress : Secondary traumatic stress
+swststress_oft : Secondary traumatic stress - % 'Often' or % 'Very often'
+swburnout : Burnout
+swburnout_oft : Burnout - % 'Often' or % 'Very often'
+stipemotsafe : Staff emotional safety at school
+stipemotsafe_sagree : Staff emotional safety at school - % 'Strongly agree'
+stipperson : Staff-student personalization
+stipperson_sagree : Staff-student personalization - % 'Strongly agree'
+stiprelatlead : Relationships with school leadership
+stipundcause : Underlying causes of problem behavior and symptoms
+stiprespprob : Response to problem behavior and symptoms
+module_hpdc : Data on any items in Learning Support Module
+module_specialed : Data on any items in Special Education Module
+module_well : Data on any items in Student Wellness Module
+module_tip : Data on any items in Trauma-Informed Practice Module

@@ -1,0 +1,298 @@
+---
+title: "Drug and Alcohol Use Comparison by District"
+format:
+  docx:
+    fig-dpi: 300
+    fig-width: 7
+    reference-doc: scoe-are-report.docx
+editor: source
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(shiny)
+library(tidyverse)
+library(DT)
+library(wesanderson)
+library(fontawesome)
+library(ggtext)
+library(showtext)
+library(flextable)
+
+chks_codes <- read_csv("data/chks_codes.csv")
+elem_chks <- read_csv("data/CHKS_2324_ElementaryData_SolanoCounty_062424.csv") %>% 
+  mutate(student = "Elementary") %>% 
+  filter(county == "Solano")
+sec_chks <- read_csv("data/CHKS_2324_SecondaryData_SolanoCounty_062224.csv") %>% 
+  mutate(student = "Secondary") %>% 
+  filter(county == "Solano")
+chks <- bind_rows(elem_chks, sec_chks)
+info <- read_csv("data/solano_info.csv")
+
+district_colors = c(
+  "Solano County Office of Education" = "#332288",
+  "Dixon Unified" = "#88CCEE",
+  "Fairfield-Suisun Unified" = "#44AA99",
+  "Travis Unified" = "#117733",
+  "Vacaville Unified" = "#999933",
+  "Vallejo City Unified" = "#DDCC77",
+  "Benicia Unified" = "#CC6677")
+```
+
+```{r}
+#| label: flags
+#| include: false
+
+# Past 30 days...
+# a85_a82 Vape
+# a86_a83 Alcohol 
+# d20 Cigarettes
+# a88_a85 Marijuana
+# a90 Perscription drugs to get high
+# a91_a87 other drug to get high
+
+chks_drugs <- 
+  chks %>% 
+  filter(student == "Secondary") %>% 
+  mutate(vape = a85_a82 != 1,
+         alcohol = a86_a83 != 1,
+         cigarettes = d20 != 1,
+         marijuana = a88_a85 != 1,
+         perscription_drug = a90 != 1,
+         other_drug = a91_a87 != 1,
+         freq_vape = a85_a82 == 6,
+         freq_alcohol = a86_a83 == 6,
+         freq_cigarettes = d20 == 6,
+         freq_marijuana = a88_a85 == 6,
+         freq_perscription_drug = a90 == 6,
+         freq_other_drug = a91_a87 == 6,
+         any_drug = if_any(c(vape, alcohol, cigarettes, 
+                        perscription_drug, other_drug), ~ replace_na(.x, FALSE)))
+
+chks_drugs_tidy <- 
+  chks_drugs %>% 
+  select(student, district, vape, alcohol, cigarettes, 
+         perscription_drug, other_drug, any_drug) %>% 
+  pivot_longer(cols = c(vape, alcohol, cigarettes, perscription_drug, other_drug,
+                        any_drug),
+               names_to = "substance", values_to = "use") %>% 
+  drop_na(use)
+
+avg_drugs <- 
+  chks_drugs_tidy %>% 
+  group_by(substance) %>% 
+  summarise(total = n(),
+            drug_count = sum(use == T, na.rm = T),
+            drug_perc = drug_count/total)
+
+district_drugs <- 
+  chks_drugs_tidy %>% 
+  group_by(district, substance) %>% 
+  summarise(total = n(),
+            drug_count = sum(use == T, na.rm = T),
+            drug_perc = drug_count/total)
+            
+  
+avg_vape <- 
+  chks_drugs %>% 
+  drop_na(vape) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            vape_count = sum(vape == T, na.rm = T),
+            vape_perc = vape_count/total)
+
+avg_alcohol <- 
+  chks_drugs %>%
+  drop_na(alcohol) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            alcohol_count = sum(alcohol == T, na.rm = T),
+            alcohol_perc = alcohol_count/total)
+
+avg_cigarettes <- 
+  chks_drugs %>% 
+  drop_na(cigarettes) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            cigarettes_count = sum(cigarettes == T, na.rm = T),
+            cigarettes_perc = cigarettes_count/total)
+
+avg_marijuana <- 
+  chks_drugs %>% 
+  drop_na(marijuana) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            marijuana_count = sum(marijuana == T, na.rm = T),
+            marijuana_perc = marijuana_count/total)
+
+avg_perscription_drug <- 
+  chks_drugs %>% 
+  drop_na(perscription_drug) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            perscription_drug_count = sum(perscription_drug == T, na.rm = T),
+            perscription_drug_perc = perscription_drug_count/total)
+
+avg_other_drug <- 
+  chks_drugs %>% 
+  drop_na(other_drug) %>% 
+  group_by() %>% 
+  summarise(total = n(),
+            other_drug_count = sum(other_drug == T, na.rm = T),
+            other_drug_perc = other_drug_count/total)
+```
+
+```{r}
+#| label: district_vape
+#| echo: false
+
+chks_drugs %>% 
+  group_by(district) %>% 
+  drop_na(vape) %>% 
+  summarise(total = n(),
+            vape_count = sum(vape == T, na.rm = T),
+            vape_perc = vape_count/total) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, vape_perc), y = vape_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, vape_perc), y = vape_perc*0.6, label = paste0(vape_count)), color = "white") +
+  geom_abline(intercept = avg_vape$vape_perc, slope = 0, color = "#333333") +
+  labs(title = "Percent of respondants indicating use of\nvapes in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```
+
+```{r}
+#| label: district_alcohol
+#| echo: false
+
+chks_drugs %>% 
+  group_by(district) %>% 
+  drop_na(alcohol) %>% 
+  summarise(total = n(),
+            alcohol_count = sum(alcohol == T, na.rm = T),
+            alcohol_perc = alcohol_count/total) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, alcohol_perc), y = alcohol_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, alcohol_perc), y = alcohol_perc*0.6, label = paste0(alcohol_count)), color = "white") +
+  geom_abline(intercept = avg_alcohol$alcohol_perc, slope = 0, color = "#333333") +
+  labs(title = "Percent of respondants indicating use of\nalcohol in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```
+
+```{r}
+#| label: district_marijuana
+#| echo: false
+
+chks_drugs %>% 
+  group_by(district) %>% 
+  drop_na(marijuana) %>% 
+  summarise(total = n(),
+            marijuana_count = sum(marijuana == T, na.rm = T),
+            marijuana_perc = marijuana_count/total) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, marijuana_perc), y = marijuana_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, marijuana_perc), y = marijuana_perc*0.6, label = paste0(marijuana_count)), color = "white") +
+  geom_abline(intercept = avg_marijuana$marijuana_perc, slope = 0, color = "#333333") +
+  labs(title = "Percent of respondants indicating use of\nmarijuana in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```
+
+```{r}
+#| label: district_perscription_drug
+#| echo: false
+
+chks_drugs %>% 
+  group_by(district) %>% 
+  drop_na(perscription_drug) %>% 
+  summarise(total = n(),
+            perscription_drug_count = sum(perscription_drug == T, na.rm = T),
+            perscription_drug_perc = perscription_drug_count/total) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, perscription_drug_perc), y = perscription_drug_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, perscription_drug_perc), y = perscription_drug_perc*0.6, label = paste0(perscription_drug_count)), color = "white") +
+  geom_abline(intercept = avg_perscription_drug$perscription_drug_perc, slope = 0, color = "#333333") +
+  labs(title = "Percent of respondants indicating use of\nperscriprion drugs in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```
+
+```{r}
+#| label: district_other_drug
+#| echo: false
+
+chks_drugs %>% 
+  group_by(district) %>% 
+  drop_na(other_drug) %>% 
+  summarise(total = n(),
+            other_drug_count = sum(other_drug == T, na.rm = T),
+            other_drug_perc = other_drug_count/total) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, other_drug_perc), y = other_drug_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, other_drug_perc), y = other_drug_perc*0.6, label = paste0(other_drug_count)), color = "white") +
+  geom_abline(intercept = avg_other_drug$other_drug_perc, slope = 0, color = "#333333") +
+  labs(title = "Percent of respondants indicating use of\nother drugs in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```
+
+```{r}
+#| label: all_district_drug
+#| echo: false
+#| fig-height: 15
+
+district_drugs %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(district, drug_perc), y = drug_perc, fill = district)) +
+  geom_text(aes(x = reorder(district, drug_perc), y = drug_perc*0.6, label = paste0(drug_count)), color = "white") +
+  # geom_abline(intercept = avg_drug$other_drug_perc, slope = 0, color = "#333333") +
+  facet_wrap(~substance, ncol = 1) +
+  labs(title = "Percent of respondants indicating use of a substance in the past 30 days by district",
+       x = NULL,
+       y = "% of responses",
+       caption = "Horizontal line indicates avg percent county-wide.
+       Number label represents the count of students responding affirmatively.") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = district_colors) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1, angle = 45),
+        legend.position = "none")
+```

@@ -1,0 +1,122 @@
+---
+format:
+  pdf:
+    mainfont: Ebrima
+    fontsize: 10pt
+    keep-tex: true
+    margin-top: 0.5in
+    margin-bottom: 0.75in
+    geometry:
+    - top=0.5in
+    - left=.75in
+    - textwidth=5in
+    - marginparsep=.25in
+    - marginparwidth=1.75in
+    - bottom=.75in
+citation-location: margin
+fig-dpi: 300
+editor: source
+params:
+  year: "2024-25"
+---
+
+<!-- Secondary CalSCHLS Codebook file notes: Codebook_CHKS_2425_SecondaryData_SolanoCOE_060725.log 
+
+gender columns A3-A5
+Drug use column A65_a66 through A116_a108
+columns C1 through mc25 (column OY)
+
+You added to the sync item the note on suspension by reason. I see there is a suspension by reason file in our Data​ folder yet I want to confirm you use 24-25 data. the 24-25 file is here: https://www.cde.ca.gov/ds/ad/filessd.asp we are interested only in Suspension Count Illicit Drug-Related only
+
+Due 5/1 end of business -->
+
+```{r setup}
+#| include: false
+
+library(tidyverse)
+library(fontawesome)
+library(ggtext)
+library(flextable)
+library(showtext)
+library(pins)
+library(here)
+library(janitor)
+
+if (interactive()) {
+  params <- rmarkdown::yaml_front_matter(
+    rstudioapi::getSourceEditorContext()$path
+  )$params
+}
+
+# Connect to local pins board
+board <- board_folder("C:/Users/JKnapp/OneDrive - Solano County Office of Education/cde_data_pipeline/data/pins", versioned = TRUE)
+
+chks_board <- board_folder(here("data/pins"), versioned = TRUE)
+
+# Fetch Cleaned CHKS Data via Pins
+chks <- pin_read(chks_board, "solano_chks_clean")
+
+# Connect to local pins board
+board <- board_folder("C:/Users/JKnapp/OneDrive - Solano County Office of Education/cde_data_pipeline/data/pins", versioned = TRUE)
+
+# External metadata (keep reading via CSV if it's not a pin yet)
+info <- pin_read(board, "ca_schools_directory")
+
+```
+
+```{r filter_chks}
+#| include: false
+
+districts <- list("Benicia Unified", "Dixon Unified", "Vallejo City Unified")
+
+filtered_chks <- 
+  chks |> 
+  filter(district_name %in% districts)
+
+```
+
+```{r participation}
+#| echo: false
+
+filtered_chks |> 
+  count(district_name, survey_year) |> 
+  arrange(district_name, survey_year) |>
+  ggplot(aes(x = district_name, y = n, fill = survey_year)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = list("2023-24" = "#80aaee", "2024-25" = "#90eee0")) +
+  labs(title = "CA Healthy Kids Survey Participation by District and Year",
+  y = "Count of responses",
+  x = NULL,
+  fill = "Survey Year") +
+  guides(fill = guide_legend(position = "top")) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 16)) +
+  theme(axis.text.y = element_text(size = 16)) +
+  theme(plot.title = element_text(size = 22, hjust = 0.5, face = "bold"))
+
+```
+
+```{r participation_grade}
+#| echo: false
+
+filtered_chks |> 
+  count(district_name, survey_year, grade_level) |> 
+  arrange(district_name, survey_year, grade_level) |>
+  ggplot(aes(x = grade_level, y = n, fill = survey_year)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ district_name, ncol = 1) +
+  scale_fill_manual(values = list("2023-24" = "#80aaee", "2024-25" = "#90eee0")) +
+  labs(title = "CA Healthy Kids Survey Participation by District and Year",
+  y = "Count of responses",
+  x = NULL,
+  fill = "Survey Year") +
+  guides(fill = guide_legend(position = "top")) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 16)) +
+  theme(axis.text.y = element_text(size = 16)) +
+  theme(plot.title = element_text(size = 22, hjust = 0.5, face = "bold"))
+
+
+```
+
+```{r }

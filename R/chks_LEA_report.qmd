@@ -1,0 +1,1128 @@
+---
+format:
+  pdf:
+    mainfont: Georgia
+    fontsize: 11pt
+    # grid:
+    #   margin-width: 350px
+    keep-tex: true
+    theme: tufte
+reference-location: margin
+citation-location: margin
+fig-dpi: 300
+editor: visual
+params:
+  year: 2024
+  lea: "Vallejo City Unified"
+  student_group: "All students"
+bibliography: references.bib
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(shiny)
+library(tidyverse)
+library(DT)
+library(wesanderson)
+library(fontawesome)
+library(ggtext)
+library(showtext)
+library(flextable)
+
+chks_codes <- read_csv("data/chks_codes.csv")
+elem_chks <- read_csv("data/CHKS_2324_ElementaryData_SolanoCounty_062424.csv") %>% 
+  mutate(student = "Elementary") %>% 
+  filter(county == "Solano")
+sec_chks <- read_csv("data/CHKS_2324_SecondaryData_SolanoCounty_062224.csv") %>% 
+  mutate(student = "Secondary") %>% 
+  filter(county == "Solano")
+chks <- bind_rows(elem_chks, sec_chks)
+info <- read_csv("data/solano_info.csv")
+dashboard <- read_csv("C:/Users/jknapp/OneDrive - Solano County Office of Education/CADashboard/data/solano_dashboard.csv")
+
+```
+
+::: column-margin
+![](www/SCOE_Logo.jpg){fig-align="right" width="200"}
+:::
+
+# `r params$lea` Student Outcomes and School Climate Report
+
+## California School Dashboard `r params$year`
+
+On the `r params$year` CA Dashboard[@dashboar], students in the `r params$student_group` student group in `r params$lea` were assigned the following colors:
+
+```{r}
+#| label: dashboard_academic-fullwidth
+#| echo: false
+#| warning: false
+#| fig-subcap: ["Academic indicators", "Non-academic indicators"]
+#| fig-height: 3.2
+#| column: page-right
+#| layout-nrow: 1 
+
+status_colors <- list(
+  "0" = "lightgrey", "1" = "tomato", "2" = "orange",
+  "3" = "yellow", "4" = "mediumseagreen", "5" = "dodgerblue", 
+  "NA" = "darkgrey"
+)
+
+filtered_dashboard <- 
+  dashboard %>% 
+  filter(reportingyear == params$year,
+         (districtname == params$lea & rtype == "D") |
+           (schoolname == params$lea & charter_flag == "Y")) %>% 
+  mutate(color = as_factor(color))
+  
+filtered_dashboard %>% 
+  filter(priority == 4,
+         student_group_long == params$student_group) %>% 
+  ggplot() +
+  geom_col(aes(x = indicator, y = currstatus, fill = color)) + 
+  scale_fill_manual(values = status_colors) +
+  labs(title = paste0(params$year, " Academic indicators for ", params$student_group, "\nin ", params$lea),
+       x = NULL,
+       y = "Current Status (DFS)",
+       fill = "Dashboard color") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+filtered_dashboard %>% 
+  filter(priority != 4,
+         student_group_long == params$student_group) %>% 
+  ggplot() +
+  geom_col(aes(x = indicator, y = currstatus / 100, fill = as_factor(color)),
+           show.legend = TRUE) + 
+  scale_fill_manual(values = status_colors, drop = FALSE) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = paste0(params$year, " Dashboard indicators for ", params$student_group, "\nin ", params$lea),
+       x = NULL,
+       y = "Current Status (%)",
+       fill = "Dashboard color") +
+  theme_minimal()
+```
+
+### Student Groups with Red on the Dashboard
+
+```{r}
+#| label: red_groups
+#| echo: false
+#| warning: false
+#| tbl-cap: "Student groups with indicators in which the groups are red."
+#| cap-location: top
+
+filtered_dashboard %>% 
+  filter(color == 1) %>% 
+  select(student_group_long, indicator, currstatus, change) %>% 
+  flextable() %>% 
+  set_header_labels(values = list(
+    student_group_long = "Student Group",
+    indicator = "Indicator",
+    currstatus = "Current Status",
+    change = "Change")) %>% 
+  width(width = c(2.3, 1, 1, 1))
+
+```
+
+```{r}
+#| label: filter_chks
+#| include: false
+
+cds <- 
+  info %>% 
+  filter((District == params$lea & School == "No Data")|
+         School == params$lea) %>% 
+  pull(cdscode) %>% 
+  nth(1)
+
+filtered_chks <- 
+  chks %>% 
+  filter(district == params$lea |
+    cdscode == cds) %>% 
+  mutate(grade = fct_relevel(as_factor(grade), "4", "5", "6", "7", 
+                             "9", "10", "11", "12", "13"))
+
+grade_colors <- list(
+  "4" = "cornflowerblue",
+  "5" = "darkslateblue",
+  "6" = "darkorchid",
+  "7" = "palevioletred",
+  "9" = "lightcoral",
+  "10" = "indianred",
+  "11" = "tomato",
+  "12" = "firebrick",
+  "13" = "darkred"
+)
+```
+
+```{r}
+#| label: student_groups
+#| include: false
+
+red_groups <- 
+  filtered_dashboard %>% 
+  filter(color == 1) %>% 
+  pull(student_group_long) %>% 
+  unique()
+
+chks_groups <- 
+  filtered_chks %>% 
+  mutate(gender = case_when(
+    ele2 == 1 | a3 == 2 ~ "female",
+    ele2 == 2 | a3 == 1 ~ "male",
+    a3 == 3 ~ "nonbinary",
+    a3 == 4 ~ "something else",
+    .default = NA),
+    native = ele4a == 1,
+    asian = ele4b == 1 | a6b == 1,
+    black = ele4c == 1 | a6c == 1,
+    filipino = ele4c == 1 | a7e == 1,
+    hispanic = ele4d == 1 | a6d == 1,
+    pacific_islander = ele4e == 1 | a7k == 1,
+    white = ele4f == 1 | a6f == 1,
+    multiple_races = sum(native, asian, black,
+                                 filipino, hispanic,
+                                 pacific_islander, white, na.rm = T) > 1,
+    eng_learner = a13 != 1,
+    foster = a9 == 5,
+    homeless = a9 != 1 & a9 != 5,
+    disabilities = a15 == 2,
+    ethnicity = case_when(
+      native ~ "American Indian or Alaska Native",
+      asian ~ "Asian",
+      black ~ "Black or African American",
+      filipino ~ "Filipino",
+      hispanic ~ "Hispanic",
+      pacific_islander ~ "Pacific Islander",
+      white ~ "White"))
+
+group_colors <- c(
+  "female" = "#66CCEE",
+  "male" = "#228833",
+  "nonbinary" = "#CCBB44",
+  "something else" = "#EE6677",
+  "American Indian or Alaska Native" = "#332288",
+  "Asian" = "#88CCEE",
+  "Black or African American" = "#44AA99",
+  "Filipino" = "#117733",
+  "Hispanic" = "#999933",
+  "Pacific Islander" = "#DDCC77",
+  "White" = "#CC6677",
+  "English learner" = "#882255",
+  "Foster" = "#AA4499",
+  "Homeless" = "#EE3377")
+```
+
+## California Healthy Kids Survey Results
+
+The California Healthy Kids Survey (CHKS) is a state-wide student survey that reports responses to questions of demographics, habits, experiences, and perceptions of the school. Solano County Office of Education was provided with the raw data for Solano County with support from the CalHOPE grant.
+
+This report includes figures comparing responses regarding different aspects of school climate. It aggregates responses across several different groupings of the students. This report shows responses from `r params$lea`.
+
+### Safety
+
+Safety is frequently included as a component of positive school climate that has been associated generally with improved student outcomes as well as "beating the odds" by outperforming schools with similar characteristics [@aclimat2013]. The following figures show reported feelings of safety on the CA Healthy Kids Survey (CHKS).
+
+The CHKS is formatted differently for elementary and secondary students. The questions are worded differently and the possible responses are different. Figure 3 shows the distribution of elementary student responses to "Do you feel safe at school?" and is broken down by grade level. Figure 4 shows the distribution of responses among secondary students to the question "I feel safe at school."
+
+```{r}
+#| label: chks_safety_elem
+#| echo: false
+#| warning: false
+#| fig-height: 4
+#| fig-cap: 'Elementary student responses to "Do you feel safe at school?"'
+#| cap-location: margin  
+
+ele75_responses <- 
+  filtered_chks %>% 
+  filter(!is.na(ele75)) %>% 
+  group_by(grade) %>% 
+  summarize(total_responses = n())
+
+e_caption_string <- 
+  ele75_responses %>%
+  mutate(text = paste("Grade", grade, ":", total_responses)) %>%
+  pull(text) %>%
+  paste(collapse = "; ")
+
+
+# Plot: Elementary safety
+filtered_chks %>%
+  filter(!is.na(ele75), !is.na(grade)) %>%
+  mutate(ele75 = case_match(ele75,
+                            1 ~ "No, never",
+                            2 ~ "Yes, some of\nthe time",
+                            3 ~ "Yes, most of\nthe time",
+                            4 ~ "Yes, all of\nthe time")) %>% 
+  mutate(ele75 = fct_relevel(as_factor(ele75), "No, never",
+                            "Yes, some of\nthe time",
+                            "Yes, most of\nthe time",
+                            "Yes, all of\nthe time")) %>% 
+  group_by(grade, ele75) %>%
+  summarize(response_count = n()) %>%
+  mutate(response_percent = response_count/sum(response_count)) %>% 
+  ggplot() +
+  geom_col(aes(x = ele75, y = response_percent, fill = grade), position = "dodge") +
+  scale_fill_manual(values = grade_colors) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(title = "Elementary: Do you feel safe at school?",
+       x = NULL,
+       y = "Responses",
+       fill = "Grade",
+       caption = paste("Based on responses\n", e_caption_string)) +
+  theme_minimal()
+
+a34_responses <- 
+  filtered_chks %>% 
+  filter(!is.na(a34)) %>% 
+  group_by(grade) %>% 
+  summarize(total_responses = n())
+
+s_caption_string <- 
+  a34_responses %>%
+  mutate(text = paste("Grade", grade, ":", total_responses)) %>%
+  pull(text) %>%
+  paste(collapse = "; ")
+
+```
+
+```{r}
+#| label: chks_safety_secondary
+#| echo: false
+#| warning: false
+#| fig-height: 4
+#| fig-cap: 'Secondary student responses to "I feel safe at school."'
+#| cap-location: margin
+
+filtered_chks %>%
+  filter(!is.na(a34), !is.na(grade)) %>%
+  mutate(a34 = case_match(a34,
+                            1 ~ "Strongly disagree",
+                            2 ~ "Disagree",
+                            3 ~ "Neither disagree\nnor agree",
+                            4 ~ "Agree",
+                            5 ~ "Strongly agree")) %>% 
+  mutate(a34 = fct_relevel(as_factor(a34), 
+                           "Strongly disagree",
+                            "Disagree",
+                            "Neither disagree\nnor agree",
+                            "Agree",
+                            "Strongly agree")) %>% 
+  group_by(grade, a34) %>% 
+  summarize(response_count = n()) %>%
+  mutate(response_percent = response_count/sum(response_count)) %>% 
+  ggplot() +
+  geom_col(aes(x = a34, y = response_percent, fill = grade), position = "dodge") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = grade_colors) +
+  labs(title = "Secondary: I feel safe in my school.",
+       x = NULL,
+       y = "Responses",
+       fill = "Grade",
+       caption = paste("Based on responses\n", s_caption_string)) +
+  theme_minimal()
+
+```
+
+```{r}
+#| label: group_safety
+#| include: false
+
+chks_groups_safe_sec <- 
+  chks_groups %>% 
+  drop_na(a34) %>%
+  filter(student == "Secondary") %>% 
+  mutate(safe = !is.na(a34) & a34 %in% c(4, 5))
+
+chks_groups_safe_elem <- 
+  chks_groups %>% 
+  drop_na(ele75) %>%
+  filter(student == "Elementary") %>% 
+  mutate(safe = !is.na(ele75) & ele75 %in% c(3, 4))
+
+# All students ----------------------------------
+avg_safe_sec <- 
+  chks_groups_safe_sec %>% 
+  group_by() %>%
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+
+avg_safe_elem <- 
+  chks_groups_safe_elem %>% 
+  group_by() %>%
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+
+# Ethnicity ------------------------------------
+chks_eth_safe_sec <- 
+  chks_groups_safe_sec %>% 
+  group_by(ethnicity) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+
+chks_eth_safe_elem <- 
+  chks_groups_safe_elem %>% 
+  group_by(ethnicity) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+
+# Groups --------------------------------------
+
+# Secondary ------------
+chks_foster_safe_sec <- 
+  chks_groups_safe_sec %>% 
+  group_by(student, foster) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total) %>% 
+  mutate(group = if_else(foster == TRUE, "Foster", "Not foster")) %>% 
+  select(-foster)
+
+chks_homeless_safe_sec <- 
+  chks_groups_safe_sec %>%  
+  group_by(student, homeless) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total) %>% 
+  mutate(group = if_else(homeless == TRUE, "Homeless", "Not homeless")) %>% 
+  select(-homeless)
+
+chks_eng_learner_safe_sec <-  
+  chks_groups_safe_sec %>% 
+  group_by(eng_learner) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total) %>% 
+  mutate(group = if_else(eng_learner == TRUE, "English learner", "Not English learner")) %>% 
+  select(-eng_learner)
+
+chks_group_safe_sec <- 
+  bind_rows(chks_foster_safe_sec,
+            chks_homeless_safe_sec,
+            chks_eng_learner_safe_sec)
+
+
+# Gender -------------------------------------
+chks_gender_safe_sec <- 
+  chks_groups_safe_sec %>% 
+  group_by(student, gender) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+
+chks_gender_safe_elem <- 
+  chks_groups_safe_elem %>% 
+  group_by(student, gender) %>% 
+  summarise(total = n(),
+            safe_count = sum(safe == TRUE, na.rm = TRUE),
+            safe_perc = safe_count/total)
+  
+```
+
+For the following figures, this report broke down responses by ethnicity, gender, and for secondary students, by English learner, foster, and homeless status. The figures show the percent of students in each group who responded affirmatively to questions regarding safety. For elementary students in figures 5 and 8, the value represents the percent of each group that responded with "Yes, most of the time" or "Yes, all of the time." Figures 6, 7, and 9 show the percent of secondary students who responded "agree" or "strongly agree" to the question about safety. For these figures, a solid black line indicates the average response for all students in the district.
+
+```{r}
+#| label: safe_ethnicity
+#| echo: false
+#| fig-height: 3
+#| fig-subcap: ['Percents of elementary students by ethnicity who responded to "Do you feel safe at school?" with "most of the time" or "all of the time."', 'Percents of secondary students by ethnicity who responded to "I feel safe at school." with "agree" or "strongly agree"']
+#| cap-location: margin
+
+chks_eth_safe_elem %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, safe_perc), y = safe_perc, fill = ethnicity)) +
+  geom_abline(intercept = avg_safe_elem$safe_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_safe_elem$safe_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of elementary student groups who\n feel safe most or all of the time",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+chks_eth_safe_sec %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, safe_perc), y = safe_perc, fill = ethnicity)) +
+  geom_abline(intercept = avg_safe_sec$safe_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_safe_sec$safe_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student groups who\nagree or strongly agree that they feel safe",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: safe_group
+#| echo: false
+#| fig-height: 2
+#| fig-cap: 'Shows percents of secondary student groups who responded to "I feel safe at school." with "agree" or "strongly agree"'
+#| cap-location: margin
+
+chks_group_safe_sec %>% 
+  filter(!is.na(group)) %>% 
+  filter(group %in% c("Homeless", "Foster", "English learner")) %>%  
+  ggplot() +
+  geom_col(aes(x = reorder(group, safe_perc), y = safe_perc, fill = group)) +
+  geom_abline(intercept = avg_safe_sec$safe_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_safe_sec$safe_perc + 0.13, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student groups who\nagree or strongly agree that they feel safe",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Student group") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: safe_gender
+#| echo: false
+#| fig-height: 2
+#| fig-subcap: ['Shows percents of elementary student gender groups who responded to "Do you feel safe at school?" with "most of the time" or "all of the time"', 'Shows percents of secondary student gender groups who responded to "I feel safe at school." with "agree" or "strongly agree"']
+#| cap-location: margin
+
+chks_gender_safe_elem %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, safe_perc), y = safe_perc, fill = gender)) +
+  geom_abline(intercept = avg_safe_elem$safe_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_safe_elem$safe_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of elementary student genders who\n feel safe at school",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+chks_gender_safe_sec %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, safe_perc), y = safe_perc, fill = gender)) +
+  geom_abline(intercept = avg_safe_sec$safe_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_safe_sec$safe_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student genders who\nagree or strongly agree that they feel safe",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+### Fairness
+
+Several studies have included students' perception of fairness as a component of a positive school climate. Specifically, fairness speaks to the culture of discipline and respect for rules and norms at a school [@thapa2013].
+
+The data from the CHKS includes several variables that consolidate multiple questions around a single theme. The variable consolidating questions of fairness asked of elementary students includes the percent of five questions regarding fairness where the student reported "Yes, most of the time" or "Yes, all of the time."
+
+The figures below show the percentages of elementary students responding affirmatively averaged across different groupings.
+
+```{r}
+#| label: fair_grade
+#| echo: false
+#| warning: false
+#| fig-height: 2.5
+#| fig-cap: "Average of the percentages of positive responses to questions of fairness among elementary students."
+#| cap-location: margin
+
+filtered_chks %>% 
+  filter(grade %in% c(4,5)) %>% 
+  group_by(grade) %>% 
+  summarise(fair_elem = mean(fairness_malltime, na.rm = T) * 100) %>% 
+  ggplot() +
+  geom_col(aes(x = grade, y = fair_elem, fill = grade)) +
+  scale_fill_manual(values = grade_colors) +
+  scale_y_continuous(labels = scales::label_percent(scale = 1)) +
+  labs(title = "Average positive responses regarding fairness",
+       x = "Grade",
+       y = "Average Percent",
+       fill = NULL) +
+  theme_minimal() +
+  coord_flip()
+
+```
+
+```{r}
+#| label: group_fairness
+#| include: false
+
+chks_groups_fair_elem <- 
+  chks_groups %>% 
+  drop_na(fairness_malltime) %>%
+  filter(student == "Elementary")
+
+# All students -----------------------------
+avg_fair_elem <- 
+  chks_groups_fair_elem %>% 
+  group_by() %>%
+  summarise(fair_elem = mean(fairness_malltime, na.rm = T))
+
+# Ethnicity --------------------------------
+chks_eth_fair_elem <- 
+  chks_groups_fair_elem %>% 
+  group_by(ethnicity) %>% 
+  summarise(fair_elem = mean(fairness_malltime, na.rm = T))
+
+# Student groups --------------------------
+chks_gender_fair_elem <- 
+  chks_groups_fair_elem %>% 
+  group_by(student, gender) %>% 
+  summarise(fair_elem = mean(fairness_malltime, na.rm = T))
+
+```
+
+```{r}
+#| label: fair_ethnicity
+#| echo: false
+#| fig-height: 3
+#| fig-subcap: 'Average percent of positive responses ("Yes, most of the time" or "Yes, all of the time") to questions of fairness at school asked of elementary school students by ethnicity.'
+#| cap-location: margin
+
+chks_eth_fair_elem %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, fair_elem), y = fair_elem, fill = ethnicity)) +
+  geom_abline(intercept = avg_fair_elem$fair_elem, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_fair_elem$fair_elem - 0.05, label = "All students", color = "black") +
+  labs(title = "Average positive responses regarding fairness by ethnicity",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+```
+
+```{r}
+#| label: fair_gender
+#| echo: false
+#| fig-height: 2
+#| fig-subcap: 'Average percentages of positive responses to questions of fairness at school displayed by gender'
+#| cap-location: margin
+
+chks_gender_fair_elem %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, fair_elem), y = fair_elem, fill = gender)) +
+  geom_abline(intercept = avg_fair_elem$fair_elem, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_fair_elem$fair_elem - 0.05, label = "All students", color = "black") +
+  labs(title = "Average positive responses regarding fairness by gender",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+```
+
+### Connectedness
+
+Feelings of connectedness are included in studies of school climate and are associated with improved student outcomes [@aclimat2013]. The following figures use a combined value of connectedness that shows the percent of five questions related to school connectedness. The figures below show the average percent of questions students agreed with. Responses of "agree" and "strongly agree" were counted as agreement with the question.
+
+```{r}
+#| label: connect_grade
+#| echo: false
+#| warning: false
+#| fig-height: 3
+#| fig-cap: "Average agreement with questions of school connectedness among secondary students."
+#| cap-location: margin
+
+filtered_chks %>% 
+  filter(grade %in% c(7, 9, 10, 11, 12)) %>% 
+  group_by(grade) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T) * 100) %>% 
+  ggplot() +
+  geom_col(aes(x = grade, y = connected, fill = grade)) +
+  scale_fill_manual(values = grade_colors) +
+  scale_y_continuous(labels = scales::label_percent(scale = 1)) +
+  labs(title = "Average positive responses regarding 
+       connectedness among secondary students",
+       x = "Grade",
+       y = "Average Percent",
+       fill = NULL) +
+  theme_minimal() +
+  coord_flip()
+```
+
+```{r}
+#| label: group_connectedness
+#| include: false
+
+chks_groups_connect_sec <- 
+  chks_groups %>% 
+  drop_na(connect_agree) %>%
+  filter(student == "Secondary")
+
+# All students ----------------------------------
+avg_connect_sec <- 
+  chks_groups_connect_sec %>% 
+  group_by() %>%
+  summarise(connected = mean(connect_agree, na.rm = T))
+
+# Ethnicity ------------------------------------
+chks_eth_connect_sec <- 
+  chks_groups_connect_sec %>% 
+  group_by(ethnicity) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T))
+
+# Groups --------------------------------------
+
+# Secondary ------------
+chks_foster_connect_sec <- 
+  chks_groups_connect_sec %>% 
+  group_by(student, foster) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T)) %>% 
+  mutate(group = if_else(foster == TRUE, "Foster", "Not foster")) %>% 
+  select(-foster)
+
+chks_homeless_connect_sec <- 
+  chks_groups_connect_sec %>%  
+  group_by(student, homeless) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T)) %>% 
+  mutate(group = if_else(homeless == TRUE, "Homeless", "Not homeless")) %>% 
+  select(-homeless)
+
+chks_eng_learner_connect_sec <-  
+  chks_groups_connect_sec %>% 
+  group_by(eng_learner) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T)) %>% 
+  mutate(group = if_else(eng_learner == TRUE, "English learner", "Not English learner")) %>% 
+  select(-eng_learner)
+
+chks_group_connect_sec <- 
+  bind_rows(chks_foster_connect_sec,
+            chks_homeless_connect_sec,
+            chks_eng_learner_connect_sec)
+
+# Gender -------------------------------------
+chks_gender_connect_sec <- 
+  chks_groups_connect_sec %>% 
+  group_by(student, gender) %>% 
+  summarise(connected = mean(connect_agree, na.rm = T))
+  
+```
+
+```{r}
+#| label: connect_ethnicity
+#| echo: false
+#| fig-height: 3
+#| fig-subcap: 'Average percent of agreement to questions about connectedness among secondary students by ethnicity.'
+#| cap-location: margin
+
+chks_eth_connect_sec %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, connected), y = connected, fill = ethnicity)) +
+  geom_abline(intercept = avg_connect_sec$connected, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_connect_sec$connected - 0.05, label = "All students", color = "black") +
+  labs(title = "Average percent of positive responses by 
+       secondary students to questions about feeling 
+       connected to the school",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: connect_group
+#| echo: false
+#| fig-height: 2
+#| fig-cap: 'Average percent of agreement to questions about connectedness among secondary students by student group.'
+#| cap-location: margin
+
+chks_group_connect_sec %>% 
+  filter(!is.na(group)) %>% 
+  filter(group %in% c("Homeless", "Foster", "English learner")) %>%  
+  ggplot() +
+  geom_col(aes(x = reorder(group, connected), y = connected, fill = group)) +
+  geom_abline(intercept = avg_connect_sec$connected, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_connect_sec$connected + 0.13, label = "All students", color = "black") +
+  labs(title = "Average percent of positive responses by 
+       secondary students to questions about feeling 
+       connected to the school",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Student group") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: connect_gender
+#| echo: false
+#| fig-height: 2
+#| cap-location: margin
+#| fig-subcap: 'Average percent of agreement to questions about connectedness among secondary students by gender.'
+
+chks_gender_connect_sec %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, connected), y = connected, fill = gender)) +
+  geom_abline(intercept = avg_connect_sec$connected, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_connect_sec$connected - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of secondary 
+       student genders who connect",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+### Happiness
+
+```{r}
+#| label: chks_happy_elem
+#| echo: false
+#| warning: false
+#| fig-height: 4
+#| fig-cap: 'Elementary student responses to "Are you happy to be at this school?"'
+#| cap-location: margin  
+
+ele17_responses <- 
+  filtered_chks %>% 
+  filter(!is.na(ele17)) %>% 
+  group_by(grade) %>% 
+  summarize(total_responses = n())
+
+e_caption_string <- 
+  ele17_responses %>%
+  mutate(text = paste("Grade", grade, ":", total_responses)) %>%
+  pull(text) %>%
+  paste(collapse = "; ")
+
+
+# Plot: Elementary happy
+filtered_chks %>%
+  filter(!is.na(ele17), !is.na(grade)) %>%
+  mutate(ele17 = case_match(ele17,
+                            1 ~ "No, never",
+                            2 ~ "Yes, some of\nthe time",
+                            3 ~ "Yes, most of\nthe time",
+                            4 ~ "Yes, all of\nthe time")) %>% 
+  mutate(ele17 = fct_relevel(as_factor(ele17), "No, never",
+                            "Yes, some of\nthe time",
+                            "Yes, most of\nthe time",
+                            "Yes, all of\nthe time")) %>% 
+  group_by(grade, ele17) %>%
+  summarize(response_count = n()) %>%
+  mutate(response_percent = response_count/sum(response_count)) %>% 
+  ggplot() +
+  geom_col(aes(x = ele17, y = response_percent, fill = grade), position = "dodge") +
+  scale_fill_manual(values = grade_colors) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(title = "Elementary: Are you happy to be at this school?",
+       x = NULL,
+       y = "Responses",
+       fill = "Grade",
+       caption = paste("Based on responses\n", e_caption_string)) +
+  theme_minimal()
+
+a34_responses <- 
+  filtered_chks %>% 
+  filter(!is.na(a34)) %>% 
+  group_by(grade) %>% 
+  summarize(total_responses = n())
+
+s_caption_string <- 
+  a34_responses %>%
+  mutate(text = paste("Grade", grade, ":", total_responses)) %>%
+  pull(text) %>%
+  paste(collapse = "; ")
+
+```
+
+```{r}
+#| label: chks_happy_secondary
+#| echo: false
+#| warning: false
+#| fig-height: 4
+#| fig-cap: 'Secondary student responses to "I am happy at this school.'
+#| cap-location: margin
+
+filtered_chks %>%
+  filter(!is.na(a34), !is.na(grade)) %>%
+  mutate(a34 = case_match(a34,
+                            1 ~ "Strongly disagree",
+                            2 ~ "Disagree",
+                            3 ~ "Neither disagree\nnor agree",
+                            4 ~ "Agree",
+                            5 ~ "Strongly agree")) %>% 
+  mutate(a34 = fct_relevel(as_factor(a34), 
+                           "Strongly disagree",
+                            "Disagree",
+                            "Neither disagree\nnor agree",
+                            "Agree",
+                            "Strongly agree")) %>% 
+  group_by(grade, a34) %>% 
+  summarize(response_count = n()) %>%
+  mutate(response_percent = response_count/sum(response_count)) %>% 
+  ggplot() +
+  geom_col(aes(x = a34, y = response_percent, fill = grade), position = "dodge") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = grade_colors) +
+  labs(title = "Secondary: I am happy at this school.",
+       x = NULL,
+       y = "Responses",
+       fill = "Grade",
+       caption = paste("Based on responses\n", s_caption_string)) +
+  theme_minimal()
+
+```
+
+```{r}
+#| label: group_happy
+#| include: false
+
+chks_groups_happy_sec <- 
+  chks_groups %>% 
+  drop_na(a34) %>%
+  filter(student == "Secondary") %>% 
+  mutate(happy = !is.na(a34) & a34 %in% c(4, 5))
+
+chks_groups_happy_elem <- 
+  chks_groups %>% 
+  drop_na(ele17) %>%
+  filter(student == "Elementary") %>% 
+  mutate(happy = !is.na(ele17) & ele17 %in% c(3, 4))
+
+# All students ----------------------------------
+avg_happy_sec <- 
+  chks_groups_happy_sec %>% 
+  group_by() %>%
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+
+avg_happy_elem <- 
+  chks_groups_happy_elem %>% 
+  group_by() %>%
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+
+# Ethnicity ------------------------------------
+chks_eth_happy_sec <- 
+  chks_groups_happy_sec %>% 
+  group_by(ethnicity) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+
+chks_eth_happy_elem <- 
+  chks_groups_happy_elem %>% 
+  group_by(ethnicity) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+
+# Groups --------------------------------------
+
+# Secondary ------------
+chks_foster_happy_sec <- 
+  chks_groups_happy_sec %>% 
+  group_by(student, foster) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total) %>% 
+  mutate(group = if_else(foster == TRUE, "Foster", "Not foster")) %>% 
+  select(-foster)
+
+chks_homeless_happy_sec <- 
+  chks_groups_happy_sec %>%  
+  group_by(student, homeless) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total) %>% 
+  mutate(group = if_else(homeless == TRUE, "Homeless", "Not homeless")) %>% 
+  select(-homeless)
+
+chks_eng_learner_happy_sec <-  
+  chks_groups_happy_sec %>% 
+  group_by(eng_learner) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total) %>% 
+  mutate(group = if_else(eng_learner == TRUE, "English learner", "Not English learner")) %>% 
+  select(-eng_learner)
+
+chks_group_happy_sec <- 
+  bind_rows(chks_foster_happy_sec,
+            chks_homeless_happy_sec,
+            chks_eng_learner_happy_sec)
+
+
+# Gender -------------------------------------
+chks_gender_happy_sec <- 
+  chks_groups_happy_sec %>% 
+  group_by(student, gender) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+
+chks_gender_happy_elem <- 
+  chks_groups_happy_elem %>% 
+  group_by(student, gender) %>% 
+  summarise(total = n(),
+            happy_count = sum(happy == TRUE, na.rm = TRUE),
+            happy_perc = happy_count/total)
+  
+```
+
+```{r}
+#| label: happy_ethnicity
+#| echo: false
+#| fig-height: 3
+#| fig-subcap: ['Percents of elementary students by ethnicity who responded to "Do you feel happy at school?" with "most of the time" or "all of the time."', 'Percents of secondary students by ethnicity who responded to "I feel happy at school." with "agree" or "strongly agree"']
+#| cap-location: margin
+
+chks_eth_happy_elem %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, happy_perc), y = happy_perc, fill = ethnicity)) +
+  geom_abline(intercept = avg_happy_elem$happy_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_happy_elem$happy_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of elementary student groups who\n feel happy most or all of the time",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+chks_eth_happy_sec %>% 
+  filter(!is.na(ethnicity)) %>% 
+  mutate(ethnicity_display = str_wrap(ethnicity, 20)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(ethnicity_display, happy_perc), y = happy_perc, fill = ethnicity)) +
+  geom_abline(intercept = avg_happy_sec$happy_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_happy_sec$happy_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student groups who\nagree or strongly agree that they feel happy",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Ethnicity") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: happy_group
+#| echo: false
+#| fig-height: 2
+#| fig-cap: 'Shows percents of secondary student groups who responded to "I feel happy at school." with "agree" or "strongly agree"'
+#| cap-location: margin
+
+chks_group_happy_sec %>% 
+  filter(!is.na(group)) %>% 
+  filter(group %in% c("Homeless", "Foster", "English learner")) %>%  
+  ggplot() +
+  geom_col(aes(x = reorder(group, happy_perc), y = happy_perc, fill = group)) +
+  geom_abline(intercept = avg_happy_sec$happy_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_happy_sec$happy_perc + 0.13, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student groups who\nagree or strongly agree that they feel happy",
+       x = NULL,
+       y = "Percent of student group",
+       fill = "Student group") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```
+
+```{r}
+#| label: happy_gender
+#| echo: false
+#| fig-height: 2
+#| fig-subcap: ['Shows percents of elementary student gender groups who responded to "Do you feel happy at school?" with "most of the time" or "all of the time"', 'Shows percents of secondary student gender groups who responded to "I feel happy at school." with "agree" or "strongly agree"']
+#| cap-location: margin
+
+chks_gender_happy_elem %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, happy_perc), y = happy_perc, fill = gender)) +
+  geom_abline(intercept = avg_happy_elem$happy_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_happy_elem$happy_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of elementary student genders who\n feel happy at school",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+chks_gender_happy_sec %>% 
+  filter(!is.na(gender)) %>% 
+  ggplot() +
+  geom_col(aes(x = reorder(gender, happy_perc), y = happy_perc, fill = gender)) +
+  geom_abline(intercept = avg_happy_sec$happy_perc, slope = 0, color = "black") +
+  annotate("text", x = 1.5, y = avg_happy_sec$happy_perc - 0.05, label = "All students", color = "black") +
+  labs(title = "Percent of secondary student genders who\nagree or strongly agree that they feel happy",
+       x = NULL,
+       y = "Percent of gender",
+       fill = "Gender") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = group_colors) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  coord_flip()
+
+```

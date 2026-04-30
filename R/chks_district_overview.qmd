@@ -1,0 +1,782 @@
+---
+title: "CHKS District Overview"
+format:
+  docx:
+    fig-dpi: 300
+    fig-width: 7
+    reference-doc: scoe-are-report.docx
+editor: source
+brand: _brand.yml
+params:
+  lea: "Travis Unified"
+---
+
+## What is CHKS?
+
+The CA Healthy Kids Survey (CHKS) is one of three surveys created by the CA Department of Education (CDE) as part of the CalSCHLS system. CHKS collects data from students while the other two surveys collect data from school staff and parents. The CalSCHLS system "assesses key indicators linked to success in school, career, and life." (CalSCHLS.org)
+
+The CHKS is a modular, anonymous assessment recommended for students age 10 (grade 5) and above. It is focused on the five most important areas for guiding school and student improvement:
+
+-   student connectedness, learning engagement/motivation, and attendance;
+-   school climate, culture, and conditions;
+-   school safety, including violence perpetration and victimization/bullying;
+-   physical and mental well-being and social-emotional learning; and
+-   student supports, including resilience-promoting developmental factors (caring relationships, high expectations, and meaningful participation).
+
+The Solano County Office of Education Assessment Research and Evaluation team received access to CHKS data from the 2024-2025 school year for the county. This acquisition was facilitated by a partnership with the SCOE Youth Development team who manage the CHKS for Solano County LEAs.
+
+The CHKS data contain records representing student response and variables representing questions. Few questions were asked of every student, and some questions were not asked of any students. The quantity of records and variables for the elementary and secondary CHKS are recorded in the table below.
+
+```{r setup}
+#| include: false
+
+# todo:
+# military connectedness
+# Question level variation by school
+
+library(tidyverse)
+library(flextable)
+library(yaml)
+library(janitor)
+
+######## MAGIC LINE TO MAKE PARAMS WORK FOR TESTING ################################
+# params <- rmarkdown::yaml_front_matter(
+#   rstudioapi::getSourceEditorContext()$path
+# )$params |>
+#   lapply(\(x) if (is.list(x)) x$value else x)
+
+elem_chks_url <- "data/CHKS_2425_ElementaryData_SolanoCOE_060925.csv"
+sec_chks_url <- "data/CHKS_2425_SecondaryData_SolanoCOE_060725.csv"
+
+chks_codes <- read_csv("data/chks_codes.csv")
+
+elem_chks <- read_csv(elem_chks_url) |>
+  mutate(student = "Elementary") |>
+  filter(county == "Solano")
+
+sec_chks <- read_csv(sec_chks_url) |>
+  mutate(student = "Secondary") |>
+  filter(county == "Solano")
+
+elem_districts <-
+  elem_chks |>
+  pull(district) |>
+  unique()
+
+sec_districts <-
+  sec_chks |>
+  pull(district) |>
+  unique()
+
+chks <-
+  bind_rows(elem_chks, sec_chks) |>
+  distinct()
+
+info <- read_csv("data/solano_info.csv")
+
+chks_info <-
+  chks |>
+  left_join(info, by = join_by(cdscode == cds_code, district)) |>
+  mutate(
+    lea = if_else(
+      is.na(school) | school != "Caliber: ChangeMakers Academy",
+      district,
+      "Caliber Public Schools"
+    ),
+    cdscode = as.character(cdscode)
+  ) |>
+  filter(lea == params$lea)
+
+####### Some FSUSD schools aren't in info.
+
+brand <- read_yaml("_brand.yml")
+school_colors <- list(
+  "Elementary" = brand$color$palette$red,
+  "Secondary" = brand$color$palette$gold
+)
+district_colors <- list(
+  "Benicia Unified" = "#c19b6a",
+  "Fairfield-Suisun Unified" = "#44a22b",
+  "Travis Unified" = "#000066",
+  "Vallejo City Unified" = "#f7b915",
+  "Solano County Office of Education" = brand$color$palette$red
+)
+```
+
+```{r dimensions}
+#| echo: false
+
+chks_info |>
+  group_by(student) |>
+  count() |>
+  flextable() |>
+  set_header_labels(
+    values = list(
+      student = "Level",
+      n = "Count of students surveyed"
+    )
+  ) |>
+  autofit()
+
+```
+
+The data include questions from modules in the table below. The table shows the number of questions in each module excluding questions with no response.
+
+```{r count_responses}
+#| include: false
+
+elem_counts <-
+  chks_info |>
+  filter(student == "Elementary") |>
+  summarise(
+    across(everything(), ~ sum(!is.na(.))),
+    .groups = "keep",
+    dplyr.summarise.inform = F
+  ) |>
+  pivot_longer(cols = everything(), names_to = "question", values_to = "count")
+
+sec_counts <-
+  chks_info |>
+  filter(student == "Secondary") |>
+  summarise(
+    across(everything(), ~ sum(!is.na(.))),
+    .groups = "keep",
+    dplyr.summarise.inform = F
+  ) |>
+  pivot_longer(cols = everything(), names_to = "question", values_to = "count")
+
+chks_counts <-
+  bind_rows(elem_counts, sec_counts) |>
+  group_by(question) |>
+  summarise(count = sum(count)) |>
+  left_join(chks_codes, by = join_by(question == variable_name))
+```
+
+```{r module_summary}
+#| echo: false
+#| warning: false
+#| tbl-cap: "CHKS modules and counts showing the number of questions on each survey module excluding questions with no responses."
+#| fig-width: 7
+
+question_counts <-
+  chks_counts |>
+  group_by(student, module) |>
+  summarise(question_count = n())
+
+chks_counts |>
+  filter(count > 0) |>
+  group_by(student, module) |>
+  summarise(answered_count = n()) |>
+  left_join(question_counts, by = join_by(student, module)) |>
+  filter(!is.na(module)) |>
+  select(module, student, answered_count) |>
+  pivot_wider(names_from = student, values_from = answered_count) |>
+  flextable() |>
+  set_header_labels(
+    values = list(
+      module = "Module",
+      Elementary = "Questions on Elementary CHKS",
+      Secondary = "Questions on Secondary CHKS"
+    )
+  ) |>
+  set_caption(
+    caption = "CHKS modules and counts showing the number of questions on each survey excluding questions with no responses."
+  ) |>
+  width(width = c(2.7, 1.5, 1.5))
+
+```
+
+## Where are the students from?
+
+In Solano County, most LEA's administer the CHKS every other year. The table below shows the counts of `r params$lea` students by school for the 2024-2025 administration period.
+
+```{r count_lea}
+#| echo: false
+#| tbl-cap: "Counts of responses by district and school name"
+
+chks_info |>
+  mutate(school = if_else(is.na(school), "School not recorded", school)) |>
+  count(school) |>
+  flextable() |>
+  set_header_labels(
+    values = list(
+      school = "School",
+      n = "Students"
+    )
+  ) |>
+  merge_v(j = 1) |>
+  width(width = c(2, 1)) |>
+  theme_vanilla()
+```
+
+## Student Demographics
+
+### Gender
+This table shows responses to questions about student gender. The question on the elementary CHKS is "Are you female or male?" and the question for secondary students is "What is your gender?"
+
+```{r count_gender}
+#| echo: false
+#| tbl-cap: "Elementary question: Are you female or male?\nSecondary question: What is your gender?"
+
+elem_gender_count <-
+  chks_info |>
+  filter(student == "Elementary") |>
+  count(student, ele2) |>
+  mutate(
+    gender = case_match(ele2, 1 ~ "Female", 2 ~ "Male", .default = "Missing")
+  )
+
+sec_gender_count <-
+  chks_info |>
+  filter(student == "Secondary") |>
+  count(student, a3) |>
+  mutate(
+    gender = case_match(
+      a3,
+      1 ~ "Male",
+      2 ~ "Female",
+      3 ~ "Nonbinary",
+      4 ~ "Something else",
+      .default = "Missing"
+    )
+  )
+
+bind_rows(elem_gender_count, sec_gender_count) |>
+  select(student, gender, n) |>
+  pivot_wider(names_from = student, values_from = n) |>
+  flextable() |>
+  set_header_labels(
+    values = list(
+      gender = "Gender",
+      Elementary = "Count of Elementary Students",
+      Secondary = "Count of Secondary Students"
+    )
+  ) |>
+  set_caption(
+    "Elementary question: Are you female or male?\n
+              Secondary question: What is your gender?"
+  ) |>
+  autofit()
+
+# |>
+#   set_header_labels(values = list(
+#     ele2 = "Are you female or male?",
+#     n = "Response count")) |>
+#   width(width = c(1.75, 1))
+#
+# sec_chks  |>
+#    |>
+#   flextable() |>
+#   set_header_labels(values = list(
+#     a3 = "What is your gender?",
+#     n = "Response count")) |>
+#   width(width = c(1.75, 1))
+
+```
+
+### Ethnicity
+```{r ethnicity_counts}
+#| echo: false
+#| fig-height: 4.5
+
+elem_eth_count <-
+  chks_info |>
+  filter(student == "Elementary") |>
+  mutate(ele4n = if_else(ele4 == 1, 0, 1)) |>
+  select(matches("^ele4[a-z]+"), student) |>
+  pivot_longer(
+    matches("^ele4[a-z]+"),
+    names_to = "ethnicity",
+    values_to = "marked"
+  ) |>
+  filter(marked == 1) |>
+  mutate(
+    ethnicity = case_match(
+      ethnicity,
+      "ele4a" ~ "American Indian or\nAlaska Native",
+      "ele4b" ~ "Asian or Asian American",
+      "ele4c" ~ "Black or African American",
+      "ele4d" ~ "Hispanic or Latinx",
+      "ele4e" ~ "Native Hawaiian or\nPacific Islander",
+      "ele4f" ~ "White",
+      "ele4g" ~ "Something else",
+      "ele4n" ~ "Not marked"
+    )
+  ) |>
+  count(student, ethnicity)
+
+sec_eth_count <-
+  chks_info |>
+  filter(student == "Secondary") |>
+  mutate(a6n = if_else(a6 == 1, 0, 1)) |>
+  select(matches("^a6[a-z]+"), student) |>
+  pivot_longer(
+    matches("^a6[a-z]+"),
+    names_to = "ethnicity",
+    values_to = "marked"
+  ) |>
+  filter(marked == 1) |>
+  mutate(
+    ethnicity = case_match(
+      ethnicity,
+      "a6a" ~ "American Indian or\nAlaska Native",
+      "a6b" ~ "Asian or Asian American",
+      "a6c" ~ "Black or African American",
+      "a6d" ~ "Hispanic or Latinx",
+      "a6e" ~ "Native Hawaiian or\nPacific Islander",
+      "a6f" ~ "White",
+      "a6g" ~ "Something else",
+      "a6n" ~ "Not marked"
+    )
+  ) |>
+  count(student, ethnicity)
+
+bind_rows(elem_eth_count, sec_eth_count) |>
+  ggplot() +
+  geom_col(
+    aes(y = reorder(ethnicity, n), x = n, fill = student),
+    position = "dodge"
+  ) +
+  labs(
+    title = paste(
+      "Count of responses to race/ethnicity questions on CHKS 2024-25 for",
+      params$district
+    ),
+    y = NULL,
+    x = "Count",
+    fill = NULL,
+    caption = "Each ethnicity is a distinct question allowing for multiple selections."
+  ) +
+  scale_x_continuous(labels = scales::comma) +
+  scale_fill_manual(values = school_colors) +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 11), legend.position = "right")
+
+#
+# ggplot() +
+# geom_bar(aes(x = ethnicity), fill = "paleturquoise") +
+# labs(title = "Ethnicity in Secondary CHKS",
+#      x = NULL,
+#      y = "Marked",
+#      caption = "Each ethnicity is a distinct question allowing for multiple selections.") +
+# theme_minimal() +
+# theme(axis.text.x = element_text(size = 11, angle = 45, hjust = 1))
+```
+
+### Grade
+```{r grade_counts}
+#| echo: false
+#| warning: false
+#| fig-height: 4
+
+chks_info |>
+  mutate(
+    grade = fct_relevel(
+      as_factor(grade),
+      "13",
+      "12",
+      "11",
+      "10",
+      "9",
+      "8",
+      "7",
+      "6",
+      "5"
+    )
+  ) |>
+  drop_na(grade) |>
+  ggplot() +
+  geom_bar(aes(y = grade, fill = student), position = "dodge") +
+  labs(
+    title = "Responses by Grade",
+    y = "Grade",
+    x = "Responses",
+    fill = NULL
+  ) +
+  # scale_y_continuous(breaks = seq(4, 13, 1)) +
+  scale_x_continuous(labels = scales::comma) +
+  scale_fill_manual(values = school_colors) +
+  theme_minimal() +
+  theme(axis.text = element_text(size = 12), legend.position = "right")
+
+# sec_chks |>
+#   ggplot() +
+#   geom_bar(aes(x = grade), fill = "paleturquoise") +
+#   labs(title = "Grades in Secondary CHKS",
+#        x = "Grade",
+#        y = "Responses") +
+#   theme_minimal() +
+#   theme(axis.text.x = element_text(size = 9))
+```
+
+### Military Connected
+```{r military_elem}
+#| echo: false
+
+elem_military <-
+  chks_info |>
+  filter(student == "Elementary") |>
+  mutate(
+    military = case_match(
+      esm1,
+      1 ~ "No",
+      2 ~ "Yes",
+      3 ~ "Don't know.",
+      .default = "Missing"
+    ),
+    military = fct_relevel(
+      as_factor(military),
+      "No",
+      "Yes",
+      "Don't know.",
+      "Missing"
+    ),
+  )
+
+sec_military <-
+  chks_info |>
+  filter(student == "Secondary") |>
+  mutate(
+    military = case_match(
+      sm1,
+      1 ~ "No",
+      2 ~ "Yes",
+      3 ~ "Don't know.",
+      .default = "Missing"
+    ),
+    military = fct_relevel(
+      as_factor(military),
+      "No",
+      "Yes",
+      "Don't know.",
+      "Missing"
+    ),
+  )
+
+bind_rows(elem_military, sec_military) |>
+  count(student, military) |>
+  pivot_wider(
+    names_from = student,
+    values_from = n,
+    names_prefix = "responses_"
+  ) |>
+  flextable() |>
+  width(width = c(3, 1, 1)) |>
+  set_header_labels(
+    values = c(
+      military = "Do you have someone in your family who is currently in the military?",
+      responses_Elementary = "Elementary Responses",
+      responses_Secondary = "Secondary Responses"
+    )
+  )
+
+```
+
+```{r elem_military_welcome}
+#| echo: false
+
+elem_military_welcome_na <-
+  elem_military |>
+  filter(military == "Missing" | is.na(esm9)) |>
+  distinct() |>
+  nrow()
+
+welcome_levels <- c(
+  "Not at all true",
+  "A little true",
+  "Pretty much true",
+  "Very much true"
+)
+
+elem_military |>
+  mutate(
+    welcome = case_match(
+      esm9,
+      1 ~ "Not at all true",
+      2 ~ "A little true",
+      3 ~ "Pretty much true",
+      4 ~ "Very much true",
+      .default = "Missing"
+    ),
+    welcome = factor(welcome, welcome_levels)
+  ) |>
+  filter(military != "Missing", welcome != "Missing") |>
+  count(military, welcome) |>
+  group_by(military) |>
+  mutate(percent_welcome = n / sum(n)) |>
+  ggplot() +
+  geom_col(
+    aes(y = welcome, x = percent_welcome, fill = military),
+    position = "dodge"
+  ) +
+  scale_x_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Percent of students who felt welcomed when they came to the school\nby military connected-ness",
+    x = "Percent of responses",
+    y = '"I felt welcomed when I came to this school."',
+    fill = "Military Connected",
+    caption = paste(
+      elem_military_welcome_na,
+      "students were excluded because they did not respond to this question\nand/or the question related to their military connectedness."
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+
+```
+
+## Are the students happy?
+Elementary students are asked "Are you happy to be at the school?" and secondary students are asked to agree or disagree with the statement "I am happy to be at this school". The following charts break down the responses lea-wide for `r params$lea`.
+
+```{r elem_happy}
+#| echo: false
+#| warning: false
+#| fig-height: 5
+
+elem_happy_colors <- list(
+  "No response" = "#DDDDDD",
+  "No, never" = "#D7191C",
+  "Yes, some of the time" = "#FDAE61",
+  "Yes, most of the time" = "#FFFFBF",
+  "Yes, all of the time" = "#ABDDA4"
+)
+
+chks_info |>
+  filter(student == "Elementary") |>
+  mutate(
+    happy = case_match(
+      ele17,
+      1 ~ "No, never",
+      2 ~ "Yes, some of the time",
+      3 ~ "Yes, most of the time",
+      4 ~ "Yes, all of the time",
+      .default = "No response"
+    )
+  ) |>
+  mutate(
+    happy = fct_relevel(
+      as_factor(happy),
+      "No response",
+      "No, never",
+      "Yes, some of the time",
+      "Yes, most of the time",
+      "Yes, all of the time"
+    ),
+    grade = as_factor(grade)
+  ) |>
+  group_by(grade, happy) |>
+  summarize(count = n()) |>
+  mutate(percent_happy = count / sum(count)) |>
+  ggplot() +
+  geom_col(aes(y = percent_happy, x = grade, fill = happy)) +
+  scale_fill_manual(values = elem_happy_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = paste(
+      '"Are you happy to be at school?" among',
+      params$lea,
+      'Elementary schools'
+    ),
+    x = "Grade",
+    y = "Percent of students",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text = element_text(size = 12),
+    strip.text = element_text(size = 14),
+    legend.text = element_text(size = 10),
+    legend.position = "right"
+  )
+```
+
+```{r secondary_happiness}
+#| echo: false
+#| warning: false
+#| fig-height: 5
+
+sec_happy_colors <- list(
+  "No response" = "#DDDDDD",
+  "Strongly disagree" = "#D7191C",
+  "Disagree" = "#FDAE61",
+  "Neither disagree nor agree" = "#FFFFBF",
+  "Agree" = "#ABDDA4",
+  "Strongly agree" = "#2B83BA"
+)
+
+chks_info |>
+  filter(student == "Secondary") |>
+  mutate(
+    happy = case_match(
+      a29,
+      1 ~ "Strongly disagree",
+      2 ~ "Disagree",
+      3 ~ "Neither disagree nor agree",
+      4 ~ "Agree",
+      5 ~ "Strongly agree",
+      .default = "No response"
+    )
+  ) |>
+  mutate(
+    happy = fct_relevel(
+      as_factor(happy),
+      "No response",
+      "Strongly disagree",
+      "Disagree",
+      "Neither disagree nor agree",
+      "Agree",
+      "Strongly agree"
+    ),
+    grade = as_factor(grade)
+  ) |>
+  group_by(grade, happy) |>
+  summarize(count = n(), ) |>
+  mutate(percent_happy = count / sum(count)) |>
+  ggplot() +
+  geom_col(aes(y = percent_happy, x = grade, fill = happy)) +
+  scale_fill_manual(values = sec_happy_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = paste(
+      '"I am happy to be at this school."\npercentages among secondary students in',
+      params$lea
+    ),
+    x = "Grade",
+    y = "Responses",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text = element_text(size = 12),
+    strip.text = element_text(size = 14),
+    legend.text = element_text(size = 10),
+    legend.position = "right"
+  )
+```
+
+## Do the students have caring adults?
+
+Elementary students are asked "Do the teachers and other grown-ups at school care about you?" and secondary students are asked to agree or disagree with the statement "There is a teacher or some other adult from my school who cares about me." The following charts break down the responses lea-wide for `r params$lea`.
+
+```{r elem_care}
+#| echo: false
+#| warning: false
+#| fig-height: 4.25
+
+elem_care_colors <- list(
+  "No response" = "#DDDDDD",
+  "No, never" = "#D7191C",
+  "Yes, some of the time" = "#FDAE61",
+  "Yes, most of the time" = "#FFFFBF",
+  "Yes, all of the time" = "#ABDDA4"
+)
+
+chks_info |>
+  filter(student == "Elementary") |>
+  mutate(
+    care = case_match(
+      ele28,
+      1 ~ "No, never",
+      2 ~ "Yes, some of the time",
+      3 ~ "Yes, most of the time",
+      4 ~ "Yes, all of the time",
+      .default = "No response"
+    )
+  ) |>
+  mutate(
+    care = fct_relevel(
+      as_factor(care),
+      "No response",
+      "No, never",
+      "Yes, some of the time",
+      "Yes, most of the time",
+      "Yes, all of the time"
+    ),
+    grade = as_factor(grade)
+  ) |>
+  group_by(grade, care) |>
+  summarize(count = n(), .groups = "drop_last") |>
+  mutate(percent_care = count / sum(count)) |>
+  ggplot() +
+  geom_col(aes(y = percent_care, x = grade, fill = care), position = "stack") +
+  scale_fill_manual(values = elem_care_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = paste(
+      '"Do the teachers and other grown-ups at school care about you?"\npercentages among elementary students in',
+      params$lea
+    ),
+    x = "Grade",
+    y = "Responses",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text = element_text(size = 12),
+    strip.text = element_text(size = 14),
+    legend.text = element_text(size = 10),
+    legend.position = "right"
+  )
+```
+
+```{r secondary_care}
+#| echo: false
+#| warning: false
+#| fig-height: 4.25
+
+# From Spectral (except grey)
+sec_care_colors <- list(
+  "No response" = "#DDDDDD",
+  "Not at all true" = "#D7191C",
+  "A little true" = "#FDAE61",
+  "Pretty much true" = "#FFFFBF",
+  "Very much true" = "#ABDDA4"
+)
+
+chks_info |>
+  filter(student == "Secondary") |>
+  mutate(
+    care = case_match(
+      a47,
+      1 ~ "Not at all true",
+      2 ~ "A little true",
+      3 ~ "Pretty much true",
+      4 ~ "Very much true",
+      .default = "No response"
+    )
+  ) |>
+  mutate(
+    care = fct_relevel(
+      as_factor(care),
+      "No response",
+      "Not at all true",
+      "A little true",
+      "Pretty much true",
+      "Very much true"
+    ),
+    grade = as_factor(grade)
+  ) |>
+  group_by(grade, care) |>
+  summarize(count = n(), .groups = "drop_last") |>
+  mutate(percent_care = count / sum(count)) |>
+  ggplot() +
+  geom_col(aes(y = percent_care, x = grade, fill = care), position = "stack") +
+  scale_fill_manual(values = sec_care_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = paste(
+      '"There is a teacher or some other adult from my school who cares about me."\npercentages among secondary students',
+      params$lea
+    ),
+    x = "Grade",
+    y = "Responses",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text = element_text(size = 12),
+    strip.text = element_text(size = 14),
+    legend.text = element_text(size = 10),
+    legend.position = "right"
+  )
+```

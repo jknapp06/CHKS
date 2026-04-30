@@ -1,0 +1,383 @@
+---
+format:
+  pdf:
+    mainfont: Ebrima
+    fontsize: 10pt
+    keep-tex: true
+    margin-top: 0.5in
+    margin-bottom: 0.75in
+    geometry:
+    - top=0.5in
+    - left=.75in
+    - textwidth=5in
+    - marginparsep=.25in
+    - marginparwidth=1.75in
+    - bottom=.75in
+citation-location: margin
+fig-dpi: 300
+editor: source
+params:
+  year: 2024
+  lea: "Travis Unified"
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(fontawesome)
+library(ggtext)
+library(flextable)
+library(showtext)
+library(pins)
+library(here)
+
+if (interactive()) {
+  params <- rmarkdown::yaml_front_matter(
+    rstudioapi::getSourceEditorContext()$path
+  )$params
+}
+
+# Connect to local pins board
+board <- board_folder("C:/Users/JKnapp/OneDrive - Solano County Office of Education/cde_data_pipeline/data/pins", versioned = TRUE)
+
+chks_board <- board_folder(here("data/pins"), versioned = TRUE)
+
+# Fetch Dashboard Data (using CDE snake_case schema)
+dashboard <- pin_read(board, "solano_dashboard") |> 
+  mutate(
+    statuslevel = as_factor(statuslevel),
+    reporting_year = fct_relevel(as_factor(reporting_year), "2019"),
+    indicator = case_match(
+      indicator,
+      "ELA" ~ "ELA (DFS)",
+      "Math" ~ "Math (DFS)",
+      "science" ~ "Science (DFS)",
+      "college/career" ~ "College/\nCareer",
+      .default = indicator
+    ),
+    indicator = fct_relevel(as_factor(indicator), 
+                            "ELA (DFS)", "Math (DFS)", "ELPI", 
+                            "absenteeism", "graduation", 
+                            "suspension", "College/\nCareer", "Science (DFS)"),
+    student_group_long = fct_relevel(as_factor(student_group_long),
+                                     "All students", "American Indian or Alaska Native",
+                                     "Asian", "Black/African American", "Filipino",
+                                     "Hispanic", "Pacific Islander", "White",
+                                     "Multiple Races/Two or more", "Socioeconomically Disadvantaged",
+                                     "Homeless Youth", "Students with Disabilities",
+                                     "Foster Youth", "English Learner", "Long-Term English Learner",
+                                     "English Learners Only", "RFEPs Only", "English Only",
+                                     "Smarter Balanced Assessment", "CA Alternative Assessment")
+  )
+
+status_colors <- list(
+  "grey", "tomato", "orange",
+  "yellow", "mediumseagreen", "dodgerblue", "darkgrey"
+)
+
+font_add('fa-solid', here('fonts/fa-solid-900.ttf'))
+
+# Fetch Cleaned CHKS Data via Pins
+chks <- pin_read(chks_board, "solano_chks_clean")
+
+# External metadata (keep reading via CSV if it's not a pin yet)
+info <- pin_read(board, "ca_schools_directory")
+```
+
+## `r params$lea` Student Outcomes and School Climate Report: Understanding the System
+California School Dashboard `r params$year`
+The 2024 California School Dashboard (Dashboard) reflects California's accountability system with the reporting of status (current year data), change (the difference from prior year data), and performance levels (colors) for all state indicators except the science indicator. Details below represent icon definitions included in the dashboard overview.
+
+## California School Dashboard `r params$year` `r params$lea`
+
+```{r dashboard_chart}
+#| echo: FALSE
+#| fig.width: 9.6
+#| fig.height: 4.8
+#| fig-column: page
+#| fig-cap: "Overiew of current status, change, and direction of change for each indicator and student group on the 2024 CA Dashboard."
+
+showtext_auto()
+
+html_wrap <- function(s, width = 17){
+  str_wrap(s, width = width) |> 
+    str_replace_all("\n", "<br>")
+}
+
+dashboard_filtered <- dashboard |> 
+  filter(
+    school_name == params$lea | (district_name == params$lea & rtype == "D"),
+    reporting_year == params$year,
+    student_group_long %in% c("All students", "American Indian or Alaska Native",
+                              "Asian", "Black/African American", "Filipino",
+                              "Hispanic", "Pacific Islander", "White",
+                              "Multiple Races/Two or more", "Socioeconomically Disadvantaged",
+                              "Homeless Youth", "Students with Disabilities",
+                              "Foster Youth", "English Learner", "Long-Term English Learner")
+  ) |> 
+  mutate(
+    student_group_wrapped = html_wrap(student_group_long, width = 17),
+    change = if_else(is.na(change), "", paste(change)),
+    change_arrow = if_else(
+      indicator %in% c("ELA (DFS)", "Math (DFS)", "Science (DFS)", "ELPI", "graduation", "College/\nCareer"),
+      case_match(change_level,
+                 0 ~ "<span style='font-family:fa-solid;'>&#xf068;</span>",
+                 1 ~ "<span style='font-family:fa-solid;'>&#xf063;</span>",
+                 2 ~ "<span style='font-family:fa-solid;'>&#xf078;</span>",
+                 3 ~ "<span style='font-family:fa-solid;'>&#xf7a4;</span>",
+                 4 ~ "<span style='font-family:fa-solid;'>&#xf077;</span>",
+                 5 ~ "<span style='font-family:fa-solid;'>&#xf062;</span>",
+                 .default = "<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>"),
+      case_match(change_level,
+                 0 ~ "<span style='font-family:fa-solid;'>&#xf068;</span>",
+                 5 ~ "<span style='font-family:fa-solid;'>&#xf063;</span>",
+                 4 ~ "<span style='font-family:fa-solid;'>&#xf078;</span>",
+                 3 ~ "<span style='font-family:fa-solid;'>&#xf7a4;</span>",
+                 2 ~ "<span style='font-family:fa-solid;'>&#xf077;</span>",
+                 1 ~ "<span style='font-family:fa-solid;'>&#xf062;</span>",
+                 .default = "<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>")
+    ),
+    color = as_factor(color)
+  ) |> 
+  arrange(student_group_long)
+
+dashboard_filtered |> 
+  ggplot() +
+  geom_richtext(
+    x = 0.5, y = 0.5,
+    mapping = aes(
+      label = if_else(indicator %in% c("ELA (DFS)", "Math (DFS)", "Science (DFS)") | is.na(currstatus), 
+                      paste(currstatus, change_arrow, change),
+                      paste0(currstatus, "% ", change_arrow, " ", change)),
+      fill = color
+    ),
+    show.legend = FALSE, text.color = "black", color = "#EEEEEE", label.size = 0.8, size = 3.3
+  ) +
+  scale_fill_manual(values = status_colors, drop = FALSE, na.value = "white") +
+  facet_grid(student_group_wrapped ~ indicator, scales = "free", space = "free") +
+  theme_minimal() +
+  theme(
+    text = element_text(size = 12),
+    strip.text.x = element_text(size = 11),
+    strip.text.y = element_markdown(size = 11, angle = 0, vjust = 0.7, hjust = 0),
+    strip.clip = "off",
+    panel.spacing = unit(0, "pt")
+  )
+
+showtext_auto(FALSE)
+```
+
+```{r}
+#| label: dashboard_percent_lines
+#| include: false
+
+dashboard_filtered_lines <- dashboard_filtered |> 
+  filter(indicator %in% c("absenteeism", "suspension")) |> 
+  mutate(
+    student_group_wrapped = str_wrap(student_group_long, width = 17),
+    currstatus = currstatus / 100
+  )
+
+```
+
+```{r}
+#| label: filter_chks
+#| include: false
+
+cds_val <- info |> 
+  filter((district_name == params$lea & school_code == "0000000") | school_name == params$lea) |> 
+  pull(cds) |> 
+  nth(1)
+
+filtered_chks <- chks |> 
+  filter(district_name == params$lea | cds == cds_val) |> 
+  mutate(grade_level = fct_relevel(as_factor(grade_level), "4", "5", "6", "7", "9", "10", "11", "12", "13"))
+```
+
+```{r}
+#| label: student_groups
+#| include: false
+
+# Uses NEW snake_case CHKS mapped variables
+chks_groups <- filtered_chks |> 
+  mutate(
+    gender = case_when(
+      q_gender == 1 | q_gender_sec == 2 ~ "female",
+      q_gender == 2 | q_gender_sec == 1 ~ "male",
+      q_gender_sec == 3 ~ "nonbinary",
+      q_gender_sec == 4 ~ "something else",
+      .default = "Gender not disclosed"
+    ),
+    native = q_race_ai_an == 1 | q_race_ai_an_sec == 1,
+    asian = q_race_asian == 1 | q_race_asian_sec == 1,
+    black = q_race_black == 1 | q_race_black_sec == 1,
+    filipino = q_asian_filipino == 1, 
+    hispanic = q_race_hispanic == 1 | q_race_hispanic_sec == 1,
+    pacific_islander = q_race_nh_pi == 1 | q_race_nh_pi_sec == 1,
+    white = q_race_white == 1 | q_race_white_sec == 1,
+    multiple_races = sum(native, asian, black, filipino, hispanic, pacific_islander, white, na.rm = TRUE) > 1,
+    
+    eng_learner = q_english_learner != 1,
+    foster = q_living_situation == 5,
+    homeless = q_living_situation != 1 & q_living_situation != 5,
+    disabilities = if_else(q_iep_special_ed == 2, "Students with Disabilities", "Not identified with disabilities"),
+    
+    ethnicity = case_when(
+      native ~ "American Indian or Alaska Native",
+      asian ~ "Asian",
+      black ~ "Black/African American",
+      filipino ~ "Filipino",
+      hispanic ~ "Hispanic",
+      pacific_islander ~ "Pacific Islander",
+      white ~ "White",
+      .default = "Race/Ethnicity Not disclosed"
+    ),
+    
+    # NEW: Coalesce Elementary and Secondary "Caring Adult" questions
+    q_combined_caring_adult = coalesce(q_adults_care_about_you, q_caring_adult_school_sec)
+  )
+```
+
+{{< pagebreak >}}
+
+## California Healthy Kids Survey Results
+This report shows aggregated responses from r params$lea based on the 2023-2024 administration of the California Healthy Kids Survey.
+
+## Caring Relationships
+The following figure asks students the extent to which they agree there is a teacher or adult at school who cares about them. The figures below show the percent of students in each group who responded positively. This percentage of responses is shown on the same scale as percents of chronic absenteeism and suspension from the 2024 CA Dashboard.
+
+```{r}
+#| label: response_percentages
+#| include: false
+
+calculate_high_response_percentages <- function(data, variable) {
+  variable <- enquo(variable)
+  
+  filtered_data <- data |> drop_na(!!variable)
+  
+  calc_percent_high <- function(df, group_var) {
+    df |>
+      group_by(across(all_of(group_var))) |>
+      summarise(response = sum(!!variable %in% c(4, 5)) / n(), .groups = "drop") |>
+      mutate(group = as.character(!!sym(group_var))) |>
+      drop_na(group)
+  }
+  
+  avg_response <- filtered_data |>
+    summarise(response = sum(!!variable %in% c(4, 5)) / n()) |>
+    mutate(group = "All students")
+  
+  groups_to_check <- c("ethnicity", "foster", "homeless", "eng_learner", "disabilities")
+  group_responses <- map_dfr(groups_to_check, ~ calc_percent_high(filtered_data, .x)) |> 
+    mutate(group = case_match(
+      group, 
+      "foster" ~ "Foster Youth",
+      "homeless" ~ "Homeless Youth",
+      "eng_learner" ~ "English Learner",
+      "disabilities" ~ "Students with Disabilities",
+      .default = group
+    ))
+  
+  bind_rows(avg_response, group_responses) |>
+    mutate(student_group_long = coalesce(group, ethnicity)) |>
+    select(student_group_long, response) |>
+    pivot_longer(cols = "response", names_to = "indicator", values_to = "currstatus") |>
+    filter(student_group_long %in% c("All students", "American Indian or Alaska Native",
+                                     "Asian", "Black/African American", "Filipino",
+                                     "Hispanic", "Pacific Islander", "White",
+                                     "Socioeconomically Disadvantaged", "Homeless Youth", 
+                                     "Students with Disabilities", "Foster Youth", "English Learner")) |>
+    mutate(student_group_wrapped = str_wrap(student_group_long, width = 17),
+           color = as_factor(0),
+           currstatus = currstatus)
+}
+```
+
+```{r}
+#| label: indicators_connected
+#| echo: false
+#| warning: false
+#| fig-height: 4.25
+#| fig-width: 6.75
+#| fig-column: page
+#| fig-cap: 'Chronic absenteeism and suspension rates mapped alongside percent of students who agree to having caring adult relationships at school by student group'
+
+# Now uses the combined metric for ALL students
+caring_percentages <- calculate_high_response_percentages(chks_groups, q_combined_caring_adult)
+
+dashboard_caring <- dashboard_filtered_lines |>
+  filter(indicator %in% c("suspension", "absenteeism")) |>
+  select(student_group_long, student_group_wrapped, indicator, currstatus, color) |>
+  bind_rows(caring_percentages) |>
+  mutate(indicator = if_else(indicator == "response", "Caring", indicator))
+
+dashboard_caring |>
+  mutate(
+    color = as.character(color),
+    color = case_match(color,
+                       "0" ~ "No color",
+                       "1" ~ "Red (Lowest performance)",
+                       "2" ~ "Orange",
+                       "3" ~ "Yellow",
+                       "4" ~ "Green",
+                       "5" ~ "Blue (Highest performance)",
+                       .default = "Error"),
+    color = fct_relevel(as_factor(color), "No color", "Red (Lowest performance)", "Orange", "Yellow",
+                        "Green", "Blue (Highest performance)")
+  ) |>
+  ggplot() +
+  geom_point(aes(y = student_group_wrapped, x = currstatus, color = color, shape = indicator), size = 4) +
+  scale_color_manual(values = status_colors, drop = FALSE, na.value = "white") +
+  scale_x_continuous(labels = scales::label_percent(), limits = c(0, NA)) +
+  labs(
+    title = paste('Percent of students who agree there is a teacher or adult \nat school who cares about them with CA Dashboard indicators at\n', params$lea, "by student group."),
+    x = "Status (Percent of Students)",
+    y = "Student Group",
+    color = "Dashboard Color",
+    shape = "Indicator"
+  ) +
+  theme_minimal() +
+  theme(panel.background = element_rect(fill = "#EEEEEE"),
+        panel.grid.major.y = element_line(color = "#666666"))
+```
+
+## Substance Use
+
+The following data outlines reported substance use, specifically focusing on vaping in the past 30 days, across both elementary and secondary respondents.
+
+```{r}
+#| label: substance_use_summary
+#| echo: false
+#| message: false
+#| warning: false
+
+# 1. Combine Elementary (q_vape) and Secondary (q_vaped_30_days) 
+# Note: Ensure the response values (e.g., 1 = No, 2 = Yes) align between the two surveys.
+# You may need to use case_match() to align the factors if they use different scales.
+
+substance_data <- chks_groups |> 
+  mutate(
+    vaped_recently = coalesce(q_vape, q_vaped_30_days),
+    # Assuming for this example that '1' means 'No' and anything > 1 means 'Yes/Some days'
+    # Adjust this logic based on your specific CHKS codebook values!
+    vaped_flag = if_else(vaped_recently > 1, TRUE, FALSE) 
+  ) |> 
+  drop_na(vaped_flag)
+
+# 2. Generate a quick summary table by grade level
+vape_summary <- substance_data |> 
+  group_by(grade_level) |> 
+  summarise(
+    total_students = n(),
+    reported_vaping = sum(vaped_flag == TRUE),
+    percent_vaping = reported_vaping / total_students
+  ) |> 
+  arrange(grade_level)
+
+# 3. Print a formatted table (requires the 'knitr' or 'gt' package for best results)
+knitr::kable(
+  vape_summary |> 
+    mutate(percent_vaping = scales::percent(percent_vaping, accuracy = 0.1)),
+  col.names = c("Grade Level", "Total Responses", "Reported Vaping (30 Days)", "% Vaping"),
+  caption = "Self-Reported Vaping in the Past 30 Days by Grade Level"
+)
+```
